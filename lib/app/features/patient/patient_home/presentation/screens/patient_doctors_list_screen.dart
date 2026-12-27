@@ -10,7 +10,7 @@ import 'package:doctor_hunt/app/features/patient/patient_home/presentation/widge
 import 'package:doctor_hunt/app/features/patient/patient_home/presentation/widgets/patient_doctors_list_view.dart';
 import 'package:doctor_hunt/app/features/patient/patient_home/presentation/widgets/shimmers/patient_doctors_list_shimmer.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PatientDoctorsListScreen extends StatelessWidget {

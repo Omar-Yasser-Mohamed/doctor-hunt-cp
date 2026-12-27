@@ -6,7 +6,7 @@ import 'package:doctor_hunt/app/features/common/auth/presentation/widgets/forget
 import 'package:doctor_hunt/app/features/common/auth/presentation/widgets/otp_verify_view.dart';
 import 'package:doctor_hunt/app/features/common/auth/presentation/widgets/reset_password_view.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';

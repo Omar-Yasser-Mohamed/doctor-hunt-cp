@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "726121073079",
+    "project_id": "doctor-hunt-2e7a9",
+    "storage_bucket": "doctor-hunt-2e7a9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:726121073079:android:a0b7cf661367eedb958032",
+        "android_client_info": {
+          "package_name": "com.example.doctor_hunt"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB8Rfl3CIsx2YJI69YLwOdsqPEwHKV3nzc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

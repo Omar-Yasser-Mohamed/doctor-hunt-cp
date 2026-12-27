@@ -8,7 +8,7 @@ import 'package:doctor_hunt/app/features/admin/admin_doctor_manager/presentation
 import 'package:doctor_hunt/app/features/admin/admin_doctor_manager/presentation/widgets/create_doctor_field_label.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctor_manager/presentation/widgets/create_doctor_specialty_field.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';

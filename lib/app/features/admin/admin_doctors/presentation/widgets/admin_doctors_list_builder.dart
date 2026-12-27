@@ -3,7 +3,7 @@ import 'package:doctor_hunt/app/features/admin/admin_doctors/presentation/contro
 import 'package:doctor_hunt/app/features/admin/admin_doctors/presentation/widgets/admin_doctors_list_view.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctors/presentation/widgets/admin_doctors_shimmer.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctors/presentation/widgets/no_doctors_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

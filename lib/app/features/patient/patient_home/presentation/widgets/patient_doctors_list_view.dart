@@ -3,7 +3,7 @@ import 'package:doctor_hunt/app/core/shared/models/doctor_model.dart';
 import 'package:doctor_hunt/app/features/patient/patient_home/presentation/widgets/shimmers/doctor_card_shimmer.dart';
 import 'package:doctor_hunt/app/features/patient/patient_home/presentation/controller/patient_doctors_list_bloc/patient_doctors_list_bloc.dart';
 import 'package:doctor_hunt/app/features/patient/patient_home/presentation/widgets/doctor_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

@@ -6,7 +6,7 @@ import 'package:doctor_hunt/app/features/common/appointments/presentation/widget
 import 'package:doctor_hunt/app/features/common/appointments/presentation/widgets/mark_as_completed_button.dart';
 import 'package:doctor_hunt/app/features/common/user/presentation/controller/bloc/user_bloc.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 

@@ -4,7 +4,7 @@ import 'package:doctor_hunt/app/core/widgets/patient_scaffold.dart';
 import 'package:doctor_hunt/app/core/widgets/app_back_button.dart';
 import 'package:doctor_hunt/app/features/patient/patient_find_doctors/presentation/widgets/patient_find_doctors_screen_body.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PatientFindDoctorsScreen extends StatelessWidget {
   const PatientFindDoctorsScreen({super.key});

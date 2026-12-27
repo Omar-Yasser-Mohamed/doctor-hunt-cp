@@ -6,7 +6,7 @@ import 'package:doctor_hunt/app/features/common/appointments/presentation/contro
 import 'package:doctor_hunt/app/features/common/appointments/presentation/widgets/appointment_details_screen_body.dart';
 import 'package:doctor_hunt/app/features/common/appointments/presentation/widgets/appointment_details_shimmer.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AppointmentDetailsScreen extends StatelessWidget {

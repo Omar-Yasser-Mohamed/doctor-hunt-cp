@@ -5,7 +5,7 @@ import 'package:doctor_hunt/app/features/patient/patient_favorite_doctors/presen
 import 'package:doctor_hunt/app/features/patient/patient_favorite_doctors/presentation/widgets/patient_favorite_doctors_grid_view.dart';
 import 'package:doctor_hunt/app/features/patient/patient_favorite_doctors/presentation/widgets/patient_favorite_doctors_shimmer.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

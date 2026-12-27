@@ -6,7 +6,7 @@ import 'package:doctor_hunt/app/features/common/appointments/presentation/widget
 import 'package:doctor_hunt/app/features/common/appointments/presentation/widgets/appointment_doctor_card.dart';
 import 'package:doctor_hunt/app/features/common/appointments/presentation/widgets/appointment_patient_card.dart';
 import 'package:doctor_hunt/app/features/common/appointments/presentation/widgets/appointment_schedule_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppointmentDetailsScreenBody extends StatelessWidget {

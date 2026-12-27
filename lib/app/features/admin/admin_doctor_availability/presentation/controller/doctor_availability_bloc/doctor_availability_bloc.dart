@@ -4,7 +4,7 @@ import 'package:doctor_hunt/app/core/shared/models/doctor_availability_model.dar
 import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:doctor_hunt/app/core/shared/enums/week_day.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctor_availability/data/models/update_doctor_availability.dart';

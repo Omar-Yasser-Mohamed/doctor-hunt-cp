@@ -3,7 +3,7 @@ import 'package:doctor_hunt/app/features/patient/patient_booking/presentation/co
 import 'package:doctor_hunt/app/features/patient/patient_booking/presentation/widgets/no_slots_available_widget.dart';
 import 'package:doctor_hunt/app/features/patient/patient_booking/presentation/widgets/patient_appointment_available_slots_grid.dart';
 import 'package:doctor_hunt/app/features/patient/patient_booking/presentation/widgets/patient_booking_appointment_shimmer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AppointmentAvailableSlotsBlocBuilder extends StatelessWidget {

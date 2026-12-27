@@ -2,7 +2,7 @@ import 'package:doctor_hunt/app/core/extensions/context_extentions.dart';
 import 'package:doctor_hunt/app/core/extensions/sized_box_extentions.dart';
 import 'package:doctor_hunt/app/features/common/auth/presentation/widgets/change_password_form.dart';
 import 'package:doctor_hunt/app/features/common/auth/presentation/widgets/change_password_header.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ChangePasswordScreenBody extends StatelessWidget {

@@ -6,7 +6,7 @@ import 'package:doctor_hunt/app/features/admin/admin_appointments/presentation/c
 import 'package:doctor_hunt/app/features/admin/admin_appointments/presentation/widgets/admin_appointments_list_view.dart';
 import 'package:doctor_hunt/app/features/admin/admin_appointments/presentation/widgets/admin_appointments_shimmer.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 

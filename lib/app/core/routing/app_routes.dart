@@ -51,7 +51,7 @@ import 'package:doctor_hunt/app/features/patient/patient_profile/presentation/co
 import 'package:doctor_hunt/app/features/patient/patient_profile/presentation/screens/patient_profile_screen.dart';
 import 'package:doctor_hunt/app/features/patient/patient_settings/presentation/screens/patient_settings_screen.dart';
 import 'package:doctor_hunt/app/features/patient/patient_settings/presentation/screens/privacy_policy_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 

@@ -6,7 +6,7 @@ import 'package:doctor_hunt/app/features/admin/admin_doctor_details/presentation
 import 'package:doctor_hunt/app/features/admin/admin_doctor_details/presentation/widgets/admin_doctor_details_screen_body.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctor_details/presentation/widgets/admin_doctor_details_shimmer.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AdminDoctorDetailsScreen extends StatelessWidget {

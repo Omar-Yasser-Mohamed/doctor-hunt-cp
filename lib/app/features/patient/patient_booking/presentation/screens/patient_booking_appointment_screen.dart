@@ -9,7 +9,7 @@ import 'package:doctor_hunt/app/features/patient/patient_booking/presentation/co
 import 'package:doctor_hunt/app/features/patient/patient_booking/presentation/widgets/patient_booking_appointment_screen_body.dart';
 import 'package:doctor_hunt/app/features/patient/patient_booking/presentation/widgets/patient_booking_appointment_shimmer.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PatientBookingAppointmentScreen extends StatelessWidget {

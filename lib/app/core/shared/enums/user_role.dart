@@ -1,6 +1,6 @@
 import 'package:doctor_hunt/app/core/error/exceptions.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum UserRole {
   patient,

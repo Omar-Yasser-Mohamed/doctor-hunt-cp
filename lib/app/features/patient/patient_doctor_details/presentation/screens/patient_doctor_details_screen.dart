@@ -5,7 +5,7 @@ import 'package:doctor_hunt/app/features/patient/patient_doctor_details/presenta
 import 'package:doctor_hunt/app/features/patient/patient_doctor_details/presentation/widgets/patient_doctor_details_app_bar.dart';
 import 'package:doctor_hunt/app/features/patient/patient_doctor_details/presentation/widgets/patient_doctor_details_screen_body.dart';
 import 'package:doctor_hunt/app/features/patient/patient_doctor_details/presentation/widgets/patient_doctor_details_shimmer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PatientDoctorDetailsScreen extends StatelessWidget {

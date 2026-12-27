@@ -2,7 +2,7 @@ import 'package:doctor_hunt/app/core/shared/models/appointment_model.dart';
 import 'package:doctor_hunt/app/features/admin/admin_appointments/presentation/controller/admin_appointments_bloc/admin_appointments_bloc.dart';
 import 'package:doctor_hunt/app/features/admin/admin_appointments/presentation/widgets/admin_appointment_card.dart';
 import 'package:doctor_hunt/app/features/admin/admin_appointments/presentation/widgets/admin_appointments_shimmer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AdminAppointmentsListView extends StatelessWidget {

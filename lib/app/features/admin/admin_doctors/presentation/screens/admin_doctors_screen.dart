@@ -4,7 +4,7 @@ import 'package:doctor_hunt/app/features/admin/admin_doctors/presentation/contro
 import 'package:doctor_hunt/app/features/admin/admin_doctors/presentation/widgets/admin_doctors_screen_body.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctors/presentation/widgets/admin_doctors_shimmer.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctors/presentation/widgets/floating_add_doctor_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AdminDoctorsScreen extends StatelessWidget {

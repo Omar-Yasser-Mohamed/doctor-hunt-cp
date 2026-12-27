@@ -3,7 +3,7 @@ import 'package:doctor_hunt/app/core/extensions/sized_box_extentions.dart';
 import 'package:doctor_hunt/app/features/common/choose_role/presentation/widgets/choose_role_header.dart';
 import 'package:doctor_hunt/app/features/common/choose_role/presentation/widgets/choose_role_submitting.dart';
 import 'package:doctor_hunt/app/features/common/choose_role/presentation/widgets/role_selection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ChooseRoleScreenBody extends StatelessWidget {

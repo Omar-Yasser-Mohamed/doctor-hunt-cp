@@ -11,7 +11,7 @@ import 'package:doctor_hunt/app/features/admin/admin_doctor_manager/presentation
 import 'package:doctor_hunt/app/features/admin/admin_doctor_manager/presentation/widgets/edit_doctor_specialty_field.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctor_manager/presentation/widgets/edit_doctor_status_card.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class EditDoctorForm extends StatefulWidget {

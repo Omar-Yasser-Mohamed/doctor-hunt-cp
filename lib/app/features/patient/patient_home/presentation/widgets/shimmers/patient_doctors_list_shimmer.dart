@@ -1,6 +1,6 @@
 import 'package:doctor_hunt/app/core/extensions/context_extentions.dart';
 import 'package:doctor_hunt/app/features/patient/patient_home/presentation/widgets/shimmers/doctor_card_shimmer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Shimmer list matching [PatientDoctorsListView] in [PatientDoctorsListScreen].

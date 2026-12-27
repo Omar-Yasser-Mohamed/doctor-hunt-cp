@@ -1,6 +1,9 @@
 import 'package:doctor_hunt/app/core/theme/app_colors.dart';
 import 'package:doctor_hunt/app/core/theme/app_text_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+// ignore: deprecated_member_use — toastification 3.x still expects Flutter SDK's ProgressIndicatorThemeData
+import 'package:flutter/material.dart' as legacy_material
+    show ProgressIndicatorThemeData;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:toastification/toastification.dart';
 
@@ -159,7 +162,7 @@ abstract final class AppToasts {
       autoCloseDuration: duration,
       showProgressBar: true,
 
-      progressBarTheme: ProgressIndicatorThemeData(
+      progressBarTheme: legacy_material.ProgressIndicatorThemeData(
         color: Colors.white,
         linearTrackColor: Colors.transparent,
         linearMinHeight: 2.h,

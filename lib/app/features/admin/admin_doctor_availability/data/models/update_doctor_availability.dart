@@ -1,6 +1,6 @@
 import 'package:doctor_hunt/app/core/utils/time_utils.dart';
 import 'package:doctor_hunt/app/core/shared/enums/week_day.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class UpdateDoctorAvailabilityRequest {
   final List<WeekDay> workingDays;

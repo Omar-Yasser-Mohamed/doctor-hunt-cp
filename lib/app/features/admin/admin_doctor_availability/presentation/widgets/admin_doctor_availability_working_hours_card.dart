@@ -5,7 +5,7 @@ import 'package:doctor_hunt/app/features/admin/admin_doctor_availability/present
 import 'package:doctor_hunt/app/features/admin/admin_doctor_availability/presentation/widgets/admin_doctor_availability_slot_duration_field.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctor_availability/presentation/widgets/admin_doctor_availability_time_picker_field.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

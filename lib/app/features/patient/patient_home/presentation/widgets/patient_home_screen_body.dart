@@ -4,7 +4,7 @@ import 'package:doctor_hunt/app/features/patient/patient_home/presentation/widge
 import 'package:doctor_hunt/app/features/patient/patient_home/presentation/widgets/top_rated_doctors_section.dart';
 import 'package:doctor_hunt/app/features/patient/patient_home/presentation/widgets/home_header.dart';
 import 'package:doctor_hunt/app/features/patient/patient_home/presentation/widgets/popular_doctors_section.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class PatientHomeScreenBody extends StatelessWidget {

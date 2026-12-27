@@ -2,7 +2,7 @@ import 'package:doctor_hunt/app/core/extensions/context_extentions.dart';
 import 'package:doctor_hunt/app/core/extensions/sized_box_extentions.dart';
 import 'package:doctor_hunt/app/features/admin/admin_profile/presentation/widgets/admin_edit_profile_form.dart';
 import 'package:doctor_hunt/app/features/admin/admin_profile/presentation/widgets/admin_edit_profile_change_photo.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AdminEditProfileScreenBody extends StatelessWidget {

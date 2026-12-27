@@ -4,7 +4,7 @@ import 'package:doctor_hunt/app/features/common/auth/presentation/widgets/sigin_
 import 'package:doctor_hunt/app/features/common/auth/presentation/widgets/register_footer.dart';
 import 'package:doctor_hunt/app/features/common/auth/presentation/widgets/register_form.dart';
 import 'package:doctor_hunt/app/features/common/auth/presentation/widgets/register_header.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class RegisterScreenBody extends StatelessWidget {

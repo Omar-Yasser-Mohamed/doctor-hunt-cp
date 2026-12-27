@@ -15,7 +15,7 @@ import 'package:doctor_hunt/app/features/patient/patient_appointments/presentati
 import 'package:doctor_hunt/app/features/patient/patient_appointments/presentation/widgets/appointment_rate_doctor_dialog.dart';
 import 'package:doctor_hunt/app/features/common/appointments/presentation/widgets/show_review_dailog.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';

@@ -4,7 +4,7 @@ import 'package:doctor_hunt/app/core/shared/models/doctor_model.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctor_details/presentation/widgets/doctor_details_actions.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctor_details/presentation/widgets/doctor_profile_section.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctor_details/presentation/widgets/doctor_summary_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AdminDoctorDetailsScreenBody extends StatelessWidget {

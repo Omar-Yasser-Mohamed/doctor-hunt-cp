@@ -14,7 +14,7 @@ import 'package:doctor_hunt/app/features/common/user/presentation/controller/blo
 import 'package:doctor_hunt/app/features/patient/patient_home/presentation/controller/patient_home_bloc/patient_home_bloc.dart';
 import 'package:doctor_hunt/app/features/patient/patient_home/presentation/screens/patient_home_screen.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
