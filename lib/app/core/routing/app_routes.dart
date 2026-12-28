@@ -474,18 +474,20 @@ class PatientProfileRoute extends GoRouteData with $PatientProfileRoute {
   }
 }
 
-@TypedGoRoute<AppointmentDetailsRoute>(path: '/appointmentDetails')
+@TypedGoRoute<AppointmentDetailsRoute>(
+  path: '/appointmentDetails/:appointmentId',
+)
 class AppointmentDetailsRoute extends GoRouteData
     with $AppointmentDetailsRoute {
-  const AppointmentDetailsRoute({required this.$extra});
-  final String $extra;
+  const AppointmentDetailsRoute({required this.appointmentId});
+  final String appointmentId;
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return BlocProvider(
       create: (context) =>
           getIt<AppointmentDetailsBloc>()
-            ..add(GetAppointmentDetailsEvent(appointmentId: $extra)),
+            ..add(GetAppointmentDetailsEvent(appointmentId: appointmentId)),
       child: const AppointmentDetailsScreen(),
     );
   }

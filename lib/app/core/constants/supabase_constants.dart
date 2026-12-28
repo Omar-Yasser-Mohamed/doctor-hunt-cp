@@ -31,6 +31,9 @@ abstract final class SupabaseConstants {
       dotenv.env['COMPLETE_APPOINTMENT_PROCEDURE']!;
   static String get submitAppointmentReviewProcedure =>
       dotenv.env['SUBMIT_APPOINTMENT_REVIEW_PROCEDURE']!;
+  static const String registerDeviceProcedure = 'register_device';
+  static const String deactivateDeviceProcedure = 'deactivate_device';
+  static const String updateDeviceLanguageProcedure = 'update_device_language';
 
   // Edge Functions
   static String get createDoctorEdgeFunction =>

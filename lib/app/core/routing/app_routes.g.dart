@@ -745,34 +745,36 @@ mixin $PatientProfileRoute on GoRouteData {
 }
 
 RouteBase get $appointmentDetailsRoute => GoRouteData.$route(
-  path: '/appointmentDetails',
+  path: '/appointmentDetails/:appointmentId',
   hasOverriddenOnExit: false,
   factory: $AppointmentDetailsRoute._fromState,
 );
 
 mixin $AppointmentDetailsRoute on GoRouteData {
   static AppointmentDetailsRoute _fromState(GoRouterState state) =>
-      AppointmentDetailsRoute($extra: state.extra as String);
+      AppointmentDetailsRoute(
+        appointmentId: state.pathParameters['appointmentId']!,
+      );
 
   AppointmentDetailsRoute get _self => this as AppointmentDetailsRoute;
 
   @override
-  String get location => GoRouteData.$location('/appointmentDetails');
+  String get location => GoRouteData.$location(
+    '/appointmentDetails/${Uri.encodeComponent(_self.appointmentId)}',
+  );
 
   @override
-  void go(BuildContext context) => context.go(location, extra: _self.$extra);
+  void go(BuildContext context) => context.go(location);
 
   @override
-  Future<T?> push<T>(BuildContext context) =>
-      context.push<T>(location, extra: _self.$extra);
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
 
   @override
   void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location, extra: _self.$extra);
+      context.pushReplacement(location);
 
   @override
-  void replace(BuildContext context) =>
-      context.replace(location, extra: _self.$extra);
+  void replace(BuildContext context) => context.replace(location);
 }
 
 RouteBase get $changePasswordRoute => GoRouteData.$route(

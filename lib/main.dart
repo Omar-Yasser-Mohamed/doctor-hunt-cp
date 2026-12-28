@@ -1,7 +1,10 @@
 import 'package:doctor_hunt/app/core/constants/supabase_constants.dart';
 import 'package:doctor_hunt/app/core/di/injectable.dart';
+import 'package:doctor_hunt/app/core/shared/services/fcm_service.dart';
 import 'package:doctor_hunt/app/core/utils/app_bloc_observer.dart';
 import 'package:doctor_hunt/doctor_hunt_app.dart';
+import 'package:doctor_hunt/firebase_options.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,6 +16,12 @@ Future<void> main() async {
 
   await dotenv.load(fileName: ".env");
 
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  }
+
   await Supabase.initialize(
     url: SupabaseConstants.supabaseUrl,
     publishableKey: SupabaseConstants.supabaseAnonKey,
@@ -21,6 +30,8 @@ Future<void> main() async {
   Bloc.observer = const AppBlocObserver();
 
   await setupGetIt();
+
+  getIt<FcmService>().initializeRegistrationListener();
 
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 

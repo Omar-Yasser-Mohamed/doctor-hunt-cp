@@ -16,3 +16,15 @@ final class LocaleInitial extends LocaleState {
 final class LocaleUpdated extends LocaleState {
   const LocaleUpdated(super.locale);
 }
+
+final class LocaleSyncFailure extends LocaleState {
+  final Failure failure;
+
+  const LocaleSyncFailure({
+    required AppLocale locale,
+    required this.failure,
+  }) : super(locale);
+
+  @override
+  List<Object?> get props => [locale, failure];
+}

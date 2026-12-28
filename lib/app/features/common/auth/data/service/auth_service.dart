@@ -3,6 +3,7 @@ import 'package:doctor_hunt/app/core/shared/enums/user_role.dart';
 import 'package:doctor_hunt/app/core/shared/models/admin_model.dart';
 import 'package:doctor_hunt/app/core/shared/models/current_user_model.dart';
 import 'package:doctor_hunt/app/core/shared/models/user_model.dart';
+import 'package:doctor_hunt/app/core/shared/services/fcm_service.dart';
 import 'package:doctor_hunt/app/features/common/auth/data/models/login_request.dart';
 import 'package:doctor_hunt/app/features/common/auth/data/models/register_request.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -26,9 +27,10 @@ abstract class AuthService {
 
 @LazySingleton(as: AuthService)
 class AuthServiceImpl implements AuthService {
-  AuthServiceImpl(this._supabase, this.googleSignIn);
+  AuthServiceImpl(this._supabase, this.googleSignIn, this._fcmService);
   final SupabaseClient _supabase;
   final GoogleSignIn googleSignIn;
+  final FcmService _fcmService;
 
   @override
   Future<CurrentUserModel> login(LoginRequest request) async {
@@ -37,12 +39,14 @@ class AuthServiceImpl implements AuthService {
       password: request.password,
     );
 
-    return _fetchCurrentUserProfile();
+    final profile = await _fetchCurrentUserProfile();
+    _fcmService.startPostAuthDeviceRegistration();
+    return profile;
   }
 
   @override
   Future<CurrentUserModel> signUp(RegisterRequest request) async {
-    await _supabase.auth.signUp(
+    final response = await _supabase.auth.signUp(
       email: request.email,
       password: request.password,
       data: {
@@ -51,7 +55,11 @@ class AuthServiceImpl implements AuthService {
       },
     );
 
-    return _fetchCurrentUserProfile();
+    final profile = await _fetchCurrentUserProfile();
+    if (response.session != null && _supabase.auth.currentSession != null) {
+      _fcmService.startPostAuthDeviceRegistration();
+    }
+    return profile;
   }
 
   @override
@@ -83,7 +91,9 @@ class AuthServiceImpl implements AuthService {
       accessToken: authorization.accessToken,
     );
 
-    return _fetchCurrentUserProfile();
+    final profile = await _fetchCurrentUserProfile();
+    _fcmService.startPostAuthDeviceRegistration();
+    return profile;
   }
 
   @override
@@ -152,6 +162,7 @@ class AuthServiceImpl implements AuthService {
 
   @override
   Future<void> logout() async {
+    await _fcmService.deactivateCurrentDevice();
     await _supabase.auth.signOut();
   }
 }

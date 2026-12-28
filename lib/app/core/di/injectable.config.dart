@@ -14,8 +14,15 @@ import 'package:doctor_hunt/app/core/app_events/app_event_bus.dart' as _i275;
 import 'package:doctor_hunt/app/core/di/di_module.dart' as _i984;
 import 'package:doctor_hunt/app/core/shared/controllers/locale_bloc/locale_bloc.dart'
     as _i196;
+import 'package:doctor_hunt/app/core/shared/services/device_registration_service.dart'
+    as _i148;
+import 'package:doctor_hunt/app/core/shared/services/fcm_service.dart' as _i414;
 import 'package:doctor_hunt/app/core/shared/services/image_picker_service.dart'
     as _i873;
+import 'package:doctor_hunt/app/core/shared/services/installation_id_service.dart'
+    as _i627;
+import 'package:doctor_hunt/app/core/shared/services/notification_permission_service.dart'
+    as _i475;
 import 'package:doctor_hunt/app/core/shared/services/storage_service.dart'
     as _i755;
 import 'package:doctor_hunt/app/core/shared/services/supabase_storage_service.dart'
@@ -51,7 +58,7 @@ import 'package:doctor_hunt/app/features/admin/admin_doctor_manager/data/service
 import 'package:doctor_hunt/app/features/admin/admin_doctor_manager/presentation/controller/doctor_management_bloc/doctor_management_bloc.dart'
     as _i248;
 import 'package:doctor_hunt/app/features/admin/admin_doctors/data/repos/admin_doctors_repo.dart'
-    as _i892;
+    as _i893;
 import 'package:doctor_hunt/app/features/admin/admin_doctors/data/repos/admin_doctors_repo_impl.dart'
     as _i319;
 import 'package:doctor_hunt/app/features/admin/admin_doctors/data/services/admin_doctors_service.dart'
@@ -121,7 +128,7 @@ import 'package:doctor_hunt/app/features/patient/patient_appointments/data/repos
 import 'package:doctor_hunt/app/features/patient/patient_appointments/data/service/patient_appointments_service.dart'
     as _i228;
 import 'package:doctor_hunt/app/features/patient/patient_appointments/presentation/controller/patient_appointments_bloc/patient_appointments_bloc.dart'
-    as _i147;
+    as _i730;
 import 'package:doctor_hunt/app/features/patient/patient_booking/data/repos/patient_booking_repo.dart'
     as _i1059;
 import 'package:doctor_hunt/app/features/patient/patient_booking/data/repos/patient_booking_repo_impl.dart'
@@ -174,11 +181,13 @@ import 'package:doctor_hunt/app/features/patient/patient_profile/data/service/pa
     as _i855;
 import 'package:doctor_hunt/app/features/patient/patient_profile/presentation/controller/patient_update_profile_bloc/patient_update_profile_bloc.dart'
     as _i305;
+import 'package:firebase_messaging/firebase_messaging.dart' as _i892;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:google_sign_in/google_sign_in.dart' as _i116;
 import 'package:image_picker/image_picker.dart' as _i183;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:supabase_flutter/supabase_flutter.dart' as _i454;
+import 'package:uuid/uuid.dart' as _i706;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -193,6 +202,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i454.SupabaseClient>(() => appModule.supabaseClient);
     gh.lazySingleton<_i116.GoogleSignIn>(() => appModule.googleSignIn);
     gh.lazySingleton<_i183.ImagePicker>(() => appModule.imagePicker);
+    gh.lazySingleton<_i892.FirebaseMessaging>(
+      () => appModule.firebaseMessaging,
+    );
+    gh.lazySingleton<_i706.Uuid>(() => appModule.uuid);
     await gh.lazySingletonAsync<_i755.StorageService>(
       () => _i755.StorageService.create(),
       preResolve: true,
@@ -234,23 +247,20 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i739.PatientFindDoctorsService>(
       () => _i739.PatientFindDoctorsServiceImpl(gh<_i454.SupabaseClient>()),
     );
-    gh.lazySingleton<_i196.LocaleBloc>(
-      () => _i196.LocaleBloc(gh<_i755.StorageService>()),
-    );
     gh.lazySingleton<_i825.AdminAppointmentsService>(
       () => _i825.AdminAppointmentsServiceImpl(gh<_i454.SupabaseClient>()),
     );
     gh.lazySingleton<_i22.PatientFavoriteDoctorsService>(
       () => _i22.PatientFavoriteDoctorsServiceImpl(gh<_i454.SupabaseClient>()),
     );
-    gh.lazySingleton<_i722.AuthService>(
-      () => _i722.AuthServiceImpl(
-        gh<_i454.SupabaseClient>(),
-        gh<_i116.GoogleSignIn>(),
-      ),
-    );
     gh.lazySingleton<_i154.AdminDoctorsService>(
       () => _i154.AdminDoctorsServiceImpl(gh<_i454.SupabaseClient>()),
+    );
+    gh.lazySingleton<_i627.InstallationIdService>(
+      () => _i627.InstallationIdServiceImpl(
+        gh<_i755.StorageService>(),
+        gh<_i706.Uuid>(),
+      ),
     );
     gh.lazySingleton<_i155.SupabaseStorageService>(
       () => _i155.SupabaseStorageService(gh<_i454.SupabaseClient>()),
@@ -259,6 +269,12 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i795.AdminProfileRepoImpl(
         gh<_i561.AdminProfileService>(),
         gh<_i208.UserLocalService>(),
+      ),
+    );
+    gh.lazySingleton<_i475.NotificationPermissionService>(
+      () => _i475.NotificationPermissionServiceImpl(
+        gh<_i892.FirebaseMessaging>(),
+        gh<_i755.StorageService>(),
       ),
     );
     gh.lazySingleton<_i836.AppointmentsService>(
@@ -305,12 +321,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i302.LocationPickerBloc>(
       () => _i302.LocationPickerBloc(gh<_i829.LocationRepo>()),
     );
-    gh.lazySingleton<_i619.AuthRepo>(
-      () => _i410.AuthRepoImpl(
-        gh<_i722.AuthService>(),
-        gh<_i208.UserLocalService>(),
-      ),
-    );
     gh.lazySingleton<_i347.UserRepo>(
       () => _i597.UserRepoImpl(gh<_i208.UserLocalService>()),
     );
@@ -332,20 +342,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i66.AppointmentsRepo>(
       () => _i768.AppointmentsRepoImpl(gh<_i836.AppointmentsService>()),
-    );
-    gh.factory<_i74.ChangePasswordBloc>(
-      () => _i74.ChangePasswordBloc(gh<_i619.AuthRepo>()),
-    );
-    gh.factory<_i378.ForgetPasswordBloc>(
-      () => _i378.ForgetPasswordBloc(gh<_i619.AuthRepo>()),
-    );
-    gh.factory<_i1039.GoogleBloc>(
-      () => _i1039.GoogleBloc(gh<_i619.AuthRepo>()),
-    );
-    gh.factory<_i672.LoginBloc>(() => _i672.LoginBloc(gh<_i619.AuthRepo>()));
-    gh.factory<_i358.LogoutBloc>(() => _i358.LogoutBloc(gh<_i619.AuthRepo>()));
-    gh.factory<_i525.RegisterBloc>(
-      () => _i525.RegisterBloc(gh<_i619.AuthRepo>()),
     );
     gh.factory<_i36.PatientDoctorDetailsBloc>(
       () => _i36.PatientDoctorDetailsBloc(gh<_i409.PatientDoctorDetailsRepo>()),
@@ -372,7 +368,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i275.AppEventBus>(),
       ),
     );
-    gh.lazySingleton<_i892.AdminDoctorsRepo>(
+    gh.lazySingleton<_i893.AdminDoctorsRepo>(
       () => _i319.AdminDoctorsRepoImpl(gh<_i154.AdminDoctorsService>()),
     );
     gh.factory<_i160.AppointmentDetailsBloc>(
@@ -387,6 +383,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1059.PatientBookingRepo>(
       () => _i753.PatientBookingRepoImpl(gh<_i122.PatientBookingService>()),
     );
+    gh.lazySingleton<_i148.DeviceRegistrationService>(
+      () => _i148.DeviceRegistrationServiceImpl(
+        gh<_i454.SupabaseClient>(),
+        gh<_i627.InstallationIdService>(),
+        gh<_i475.NotificationPermissionService>(),
+      ),
+    );
     gh.lazySingleton<_i534.PatientProfileRepo>(
       () => _i9.PatientProfileRepoImpl(gh<_i855.PatientProfileService>()),
     );
@@ -397,8 +400,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i275.AppEventBus>(),
       ),
     );
-    gh.factory<_i147.PatientAppointmentsBloc>(
-      () => _i147.PatientAppointmentsBloc(
+    gh.lazySingleton<_i196.LocaleBloc>(
+      () => _i196.LocaleBloc(
+        gh<_i755.StorageService>(),
+        gh<_i148.DeviceRegistrationService>(),
+      ),
+    );
+    gh.factory<_i730.PatientAppointmentsBloc>(
+      () => _i730.PatientAppointmentsBloc(
         gh<_i444.PatientAppointmentsRepo>(),
         gh<_i275.AppEventBus>(),
         gh<_i66.AppointmentsRepo>(),
@@ -408,6 +417,13 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i305.PatientUpdateProfileBloc(
         gh<_i534.PatientProfileRepo>(),
         gh<_i873.ImagePickerService>(),
+      ),
+    );
+    gh.lazySingleton<_i414.FcmService>(
+      () => _i414.FcmServiceImpl(
+        gh<_i892.FirebaseMessaging>(),
+        gh<_i475.NotificationPermissionService>(),
+        gh<_i148.DeviceRegistrationService>(),
       ),
     );
     gh.lazySingleton<_i716.UserBloc>(
@@ -435,11 +451,38 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i169.AppointmentSlotsGenerator>(),
       ),
     );
+    gh.lazySingleton<_i722.AuthService>(
+      () => _i722.AuthServiceImpl(
+        gh<_i454.SupabaseClient>(),
+        gh<_i116.GoogleSignIn>(),
+        gh<_i414.FcmService>(),
+      ),
+    );
     gh.factory<_i325.AdminDoctorsBloc>(
       () => _i325.AdminDoctorsBloc(
-        gh<_i892.AdminDoctorsRepo>(),
+        gh<_i893.AdminDoctorsRepo>(),
         gh<_i275.AppEventBus>(),
       ),
+    );
+    gh.lazySingleton<_i619.AuthRepo>(
+      () => _i410.AuthRepoImpl(
+        gh<_i722.AuthService>(),
+        gh<_i208.UserLocalService>(),
+      ),
+    );
+    gh.factory<_i74.ChangePasswordBloc>(
+      () => _i74.ChangePasswordBloc(gh<_i619.AuthRepo>()),
+    );
+    gh.factory<_i378.ForgetPasswordBloc>(
+      () => _i378.ForgetPasswordBloc(gh<_i619.AuthRepo>()),
+    );
+    gh.factory<_i1039.GoogleBloc>(
+      () => _i1039.GoogleBloc(gh<_i619.AuthRepo>()),
+    );
+    gh.factory<_i672.LoginBloc>(() => _i672.LoginBloc(gh<_i619.AuthRepo>()));
+    gh.factory<_i358.LogoutBloc>(() => _i358.LogoutBloc(gh<_i619.AuthRepo>()));
+    gh.factory<_i525.RegisterBloc>(
+      () => _i525.RegisterBloc(gh<_i619.AuthRepo>()),
     );
     return this;
   }

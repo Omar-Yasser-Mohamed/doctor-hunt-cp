@@ -18,7 +18,7 @@ class AppointmentViewDetailsButton extends StatelessWidget {
       textStyle: context.medium11Primary,
       text: t.viewDetails,
       onPressed: () {
-        AppointmentDetailsRoute($extra: appointmentId).push(context);
+        AppointmentDetailsRoute(appointmentId: appointmentId).push(context);
       },
     );
   }

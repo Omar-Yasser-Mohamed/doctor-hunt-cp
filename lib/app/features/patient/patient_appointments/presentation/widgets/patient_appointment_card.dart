@@ -31,7 +31,7 @@ class PatientAppointmentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        AppointmentDetailsRoute($extra: appointment.id).push(context);
+        AppointmentDetailsRoute(appointmentId: appointment.id).push(context);
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),

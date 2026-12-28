@@ -1,4 +1,6 @@
 import 'package:doctor_hunt/app/core/constants/hive_constants.dart';
+import 'package:doctor_hunt/app/core/error/failure.dart';
+import 'package:doctor_hunt/app/core/shared/services/device_registration_service.dart';
 import 'package:doctor_hunt/app/core/shared/services/storage_service.dart';
 import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:equatable/equatable.dart';
@@ -11,8 +13,10 @@ part 'locale_state.dart';
 @lazySingleton
 class LocaleBloc extends Bloc<LocaleEvent, LocaleState> {
   final StorageService _storageService;
+  final DeviceRegistrationService _deviceRegistrationService;
 
-  LocaleBloc(this._storageService) : super(const LocaleInitial()) {
+  LocaleBloc(this._storageService, this._deviceRegistrationService)
+    : super(const LocaleInitial()) {
     on<GetInitialLocaleEvent>(_onGetInitialLocale);
     on<ChangeLocaleEvent>(_onChangeLocale);
   }
@@ -49,5 +53,16 @@ class LocaleBloc extends Bloc<LocaleEvent, LocaleState> {
     await LocaleSettings.setLocale(event.locale);
 
     emit(LocaleUpdated(event.locale));
+
+    final result = await _deviceRegistrationService.updateDeviceLanguage(
+      languageCode: event.locale.languageCode,
+    );
+
+    result.fold(
+      (failure) => emit(
+        LocaleSyncFailure(locale: event.locale, failure: failure),
+      ),
+      (_) {},
+    );
   }
 }
