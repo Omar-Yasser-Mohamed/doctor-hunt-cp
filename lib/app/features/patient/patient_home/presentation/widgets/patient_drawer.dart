@@ -3,6 +3,7 @@ import 'package:doctor_hunt/app/core/extensions/context_extentions.dart';
 import 'package:doctor_hunt/app/core/extensions/sized_box_extentions.dart';
 import 'package:doctor_hunt/app/core/routing/app_routes.dart';
 import 'package:doctor_hunt/app/core/shared/controllers/locale_bloc/locale_bloc.dart';
+import 'package:doctor_hunt/app/core/theme/app_colors.dart';
 import 'package:doctor_hunt/app/core/theme/app_text_styles.dart';
 import 'package:doctor_hunt/app/core/utils/app_icons.dart';
 import 'package:doctor_hunt/app/core/widgets/logout_dialog.dart';
@@ -133,6 +134,15 @@ class _DrawerNavigationSection extends StatelessWidget {
             ),
 
             _DrawerItem(
+              title: t.notifications,
+              iconData: Icons.notifications_none_rounded,
+              onTap: () {
+                _hideDrawer(context);
+                const NotificationsRoute().push(context);
+              },
+            ),
+
+            _DrawerItem(
               title: t.settings,
               icon: AppIcons.drawerSettings,
               onTap: () {
@@ -156,11 +166,13 @@ class _DrawerNavigationSection extends StatelessWidget {
 class _DrawerItem extends StatelessWidget {
   const _DrawerItem({
     required this.title,
-    required this.icon,
+    this.icon,
+    this.iconData,
     required this.onTap,
-  });
+  }) : assert(icon != null || iconData != null);
 
-  final String icon;
+  final String? icon;
+  final IconData? iconData;
   final String title;
   final VoidCallback onTap;
 
@@ -176,11 +188,17 @@ class _DrawerItem extends StatelessWidget {
             SizedBox(
               width: 22,
               child: Center(
-                child: SvgPicture.asset(
-                  icon,
-                  width: 20,
-                  height: 20,
-                ),
+                child: icon != null
+                    ? SvgPicture.asset(
+                        icon!,
+                        width: 20,
+                        height: 20,
+                      )
+                    : Icon(
+                        iconData,
+                        size: 22,
+                        color: AppColors.white,
+                      ),
               ),
             ),
 

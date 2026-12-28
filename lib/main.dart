@@ -1,6 +1,7 @@
 import 'package:doctor_hunt/app/core/constants/supabase_constants.dart';
 import 'package:doctor_hunt/app/core/di/injectable.dart';
 import 'package:doctor_hunt/app/core/shared/services/fcm_service.dart';
+import 'package:doctor_hunt/app/core/shared/services/local_notification_service.dart';
 import 'package:doctor_hunt/app/core/utils/app_bloc_observer.dart';
 import 'package:doctor_hunt/doctor_hunt_app.dart';
 import 'package:doctor_hunt/firebase_options.dart';
@@ -31,7 +32,11 @@ Future<void> main() async {
 
   await setupGetIt();
 
-  getIt<FcmService>().initializeRegistrationListener();
+  await getIt<LocalNotificationService>().initialize();
+
+  final fcmService = getIt<FcmService>();
+  fcmService.initializeRegistrationListener();
+  await fcmService.initializeNotificationListeners();
 
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 

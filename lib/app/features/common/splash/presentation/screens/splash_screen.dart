@@ -1,5 +1,7 @@
+import 'package:doctor_hunt/app/core/di/injectable.dart';
 import 'package:doctor_hunt/app/core/extensions/sized_box_extentions.dart';
 import 'package:doctor_hunt/app/core/routing/app_routes.dart';
+import 'package:doctor_hunt/app/core/shared/notifications/notification_router.dart';
 import 'package:doctor_hunt/app/core/theme/app_colors.dart';
 import 'package:doctor_hunt/app/core/theme/app_text_styles.dart';
 import 'package:doctor_hunt/app/core/utils/app_images.dart';
@@ -38,13 +40,22 @@ class _SplashScreenState extends State<SplashScreen>
     Future.delayed(const Duration(seconds: 2), () {
       if (!mounted) return;
       final user = context.read<UserBloc>().user;
+      final notificationRouter = getIt<NotificationRouter>();
+      notificationRouter.markRouterReady();
+
       if (user == null) {
         const OnboardingRoute().go(context);
       } else {
-        if (user.isAdmin) {
-          const AdminDoctorsRoute().go(context);
-        } else {
-          const PatientHomeRoute().go(context);
+        final handled = notificationRouter.resolvePendingNavigation(
+          user: user,
+          establishBaseRoute: true,
+        );
+        if (!handled) {
+          if (user.isAdmin) {
+            const AdminDoctorsRoute().go(context);
+          } else {
+            const PatientHomeRoute().go(context);
+          }
         }
       }
     });

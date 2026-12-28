@@ -22,7 +22,7 @@ class AdminDoctorsAppBar extends StatelessWidget {
       actions: [
         const NotificationButton(),
 
-        10.width,
+        8.width,
 
         BlocBuilder<UserBloc, UserState>(
           builder: (context, state) {

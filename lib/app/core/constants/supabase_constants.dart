@@ -16,6 +16,7 @@ abstract final class SupabaseConstants {
   static String get appointmentsTable => dotenv.env['APPOINTMENTS_TABLE']!;
   static String get appointmentReviewsTable =>
       dotenv.env['APPOINTMENT_REVIEWS_TABLE']!;
+  static String get notificationsTable => dotenv.env['NOTIFICATIONS_TABLE']!;
 
   // Storage bucket
   static String get doctorPhotosBucket => dotenv.env['DOCTOR_PHOTOS_BUCKET']!;
@@ -31,9 +32,12 @@ abstract final class SupabaseConstants {
       dotenv.env['COMPLETE_APPOINTMENT_PROCEDURE']!;
   static String get submitAppointmentReviewProcedure =>
       dotenv.env['SUBMIT_APPOINTMENT_REVIEW_PROCEDURE']!;
-  static const String registerDeviceProcedure = 'register_device';
-  static const String deactivateDeviceProcedure = 'deactivate_device';
-  static const String updateDeviceLanguageProcedure = 'update_device_language';
+  static String get registerDeviceProcedure =>
+      dotenv.env['REGISTER_DEVICE_PROCEDURE']!;
+  static String get deactivateDeviceProcedure =>
+      dotenv.env['DEACTIVATE_DEVICE_PROCEDURE']!;
+  static String get updateDeviceLanguageProcedure =>
+      dotenv.env['UPDATE_DEVICE_LANGUAGE_PROCEDURE']!;
 
   // Edge Functions
   static String get createDoctorEdgeFunction =>

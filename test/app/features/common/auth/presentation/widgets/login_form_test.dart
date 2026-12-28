@@ -1,9 +1,11 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:doctor_hunt/app/core/di/injectable.dart';
 import 'package:doctor_hunt/app/core/error/failure.dart';
 import 'package:doctor_hunt/app/core/error/failure_code.dart';
 import 'package:doctor_hunt/app/core/shared/enums/user_role.dart';
 import 'package:doctor_hunt/app/core/shared/models/current_user_model.dart';
 import 'package:doctor_hunt/app/core/shared/models/user_model.dart';
+import 'package:doctor_hunt/app/core/shared/notifications/notification_router.dart';
 import 'package:doctor_hunt/app/core/widgets/app_button.dart';
 import 'package:doctor_hunt/app/core/widgets/app_text_field.dart';
 import 'package:doctor_hunt/app/features/admin/admin_doctors/presentation/controller/admin_doctors_bloc/admin_doctors_bloc.dart';
@@ -33,7 +35,11 @@ class MockAdminDoctorsBloc
     extends MockBloc<AdminDoctorsEvent, AdminDoctorsState>
     implements AdminDoctorsBloc {}
 
+class MockNotificationRouter extends Mock implements NotificationRouter {}
+
 class FakeLoginRequest extends Fake implements LoginEvent {}
+
+class FakeCurrentUserModel extends Fake implements CurrentUserModel {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,6 +47,7 @@ void main() {
   late MockUserBloc userBloc;
   late MockPatientHomeBloc patientHomeBloc;
   late MockAdminDoctorsBloc adminDoctorsBloc;
+  late MockNotificationRouter notificationRouter;
   late GoRouter testRouter;
 
   setUp(() {
@@ -48,11 +55,23 @@ void main() {
     userBloc = MockUserBloc();
     patientHomeBloc = MockPatientHomeBloc();
     adminDoctorsBloc = MockAdminDoctorsBloc();
+    notificationRouter = MockNotificationRouter();
+
+    if (getIt.isRegistered<NotificationRouter>()) {
+      getIt.unregister<NotificationRouter>();
+    }
+    getIt.registerSingleton<NotificationRouter>(notificationRouter);
 
     when(() => loginBloc.state).thenReturn(LoginInitial());
     when(() => userBloc.state).thenReturn(const UserInitial());
     when(() => patientHomeBloc.state).thenReturn(PatientHomeInitial());
     when(() => adminDoctorsBloc.state).thenReturn(AdminDoctorsInitial());
+    when(
+      () => notificationRouter.resolvePendingNavigation(
+        user: any(named: 'user'),
+        establishBaseRoute: any(named: 'establishBaseRoute'),
+      ),
+    ).thenReturn(false);
 
     testRouter = GoRouter(
       initialLocation: '/login',
@@ -97,10 +116,14 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(FakeLoginRequest());
+    registerFallbackValue(FakeCurrentUserModel());
     LocaleSettings.setLocale(AppLocale.en);
   });
 
   tearDown(() {
+    if (getIt.isRegistered<NotificationRouter>()) {
+      getIt.unregister<NotificationRouter>();
+    }
     loginBloc.close();
     userBloc.close();
     patientHomeBloc.close();
@@ -270,10 +293,68 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       verify(() => userBloc.add(const GetUserEvent())).called(1);
+      verify(
+        () => notificationRouter.resolvePendingNavigation(
+          user: user,
+          establishBaseRoute: true,
+        ),
+      ).called(1);
       expect(
         find.byType(PatientHomeScreen),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'skips default navigation when pending notification handles login success',
+    (tester) async {
+      final user = CurrentUserModel(
+        user: UserModel(
+          id: '1',
+          email: 'omar@gmail.com',
+          name: 'Omar',
+          userRole: UserRole.patient,
+          image: null,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        ),
+      );
+
+      when(
+        () => notificationRouter.resolvePendingNavigation(
+          user: user,
+          establishBaseRoute: true,
+        ),
+      ).thenReturn(true);
+
+      whenListen(
+        loginBloc,
+        Stream.fromIterable([
+          LoginLoading(),
+          LoginSuccess(user),
+        ]),
+        initialState: LoginInitial(),
+      );
+
+      await tester.pumpWidget(
+        makeTestableWidget(
+          loginBloc: loginBloc,
+        ),
+      );
+
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      verify(() => userBloc.add(const GetUserEvent())).called(1);
+      verify(
+        () => notificationRouter.resolvePendingNavigation(
+          user: user,
+          establishBaseRoute: true,
+        ),
+      ).called(1);
+      expect(find.byType(PatientHomeScreen), findsNothing);
+      expect(find.byType(AdminDoctorsScreen), findsNothing);
     },
   );
 

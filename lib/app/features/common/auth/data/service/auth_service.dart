@@ -3,6 +3,7 @@ import 'package:doctor_hunt/app/core/shared/enums/user_role.dart';
 import 'package:doctor_hunt/app/core/shared/models/admin_model.dart';
 import 'package:doctor_hunt/app/core/shared/models/current_user_model.dart';
 import 'package:doctor_hunt/app/core/shared/models/user_model.dart';
+import 'package:doctor_hunt/app/core/shared/notifications/notification_router.dart';
 import 'package:doctor_hunt/app/core/shared/services/fcm_service.dart';
 import 'package:doctor_hunt/app/features/common/auth/data/models/login_request.dart';
 import 'package:doctor_hunt/app/features/common/auth/data/models/register_request.dart';
@@ -27,10 +28,16 @@ abstract class AuthService {
 
 @LazySingleton(as: AuthService)
 class AuthServiceImpl implements AuthService {
-  AuthServiceImpl(this._supabase, this.googleSignIn, this._fcmService);
+  AuthServiceImpl(
+    this._supabase,
+    this.googleSignIn,
+    this._fcmService,
+    this._notificationRouter,
+  );
   final SupabaseClient _supabase;
   final GoogleSignIn googleSignIn;
   final FcmService _fcmService;
+  final NotificationRouter _notificationRouter;
 
   @override
   Future<CurrentUserModel> login(LoginRequest request) async {
@@ -162,6 +169,7 @@ class AuthServiceImpl implements AuthService {
 
   @override
   Future<void> logout() async {
+    _notificationRouter.clearPending();
     await _fcmService.deactivateCurrentDevice();
     await _supabase.auth.signOut();
   }

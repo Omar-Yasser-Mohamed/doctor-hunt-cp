@@ -770,6 +770,30 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'Appointment Review'
 	String get appointmentReview => 'Appointment Review';
+
+	/// en: 'Mark all as read'
+	String get markAllAsRead => 'Mark all as read';
+
+	/// en: 'Mark read'
+	String get markAsRead => 'Mark read';
+
+	/// en: 'No Notifications Yet'
+	String get noNotificationsTitle => 'No Notifications Yet';
+
+	/// en: 'When you receive appointment updates or reminders, they will appear here.'
+	String get noNotificationsSubtitle => 'When you receive appointment updates or reminders, they will appear here.';
+
+	/// en: 'Just now'
+	String get justNow => 'Just now';
+
+	/// en: '${count}m ago'
+	String minutesAgo({required Object count}) => '${count}m ago';
+
+	/// en: '${count}h ago'
+	String hoursAgo({required Object count}) => '${count}h ago';
+
+	/// en: '${count}d ago'
+	String daysAgo({required Object count}) => '${count}d ago';
 }
 
 // Path: validations
@@ -1260,6 +1284,14 @@ extension on Translations {
 			'showMyReview' => 'Show my review',
 			'patientNotReviewedYet' => 'Patient Not Reviewed Yet',
 			'appointmentReview' => 'Appointment Review',
+			'markAllAsRead' => 'Mark all as read',
+			'markAsRead' => 'Mark read',
+			'noNotificationsTitle' => 'No Notifications Yet',
+			'noNotificationsSubtitle' => 'When you receive appointment updates or reminders, they will appear here.',
+			'justNow' => 'Just now',
+			'minutesAgo' => ({required Object count}) => '${count}m ago',
+			'hoursAgo' => ({required Object count}) => '${count}h ago',
+			'daysAgo' => ({required Object count}) => '${count}d ago',
 			_ => null,
 		};
 	}

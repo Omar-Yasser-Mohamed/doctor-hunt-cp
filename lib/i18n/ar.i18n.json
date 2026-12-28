@@ -308,5 +308,13 @@
   "thankYouForRating": "شكرا لتقييمك",
   "showMyReview": "عرض تقييمي",
   "patientNotReviewedYet": "المريض لم يقيم بعد",
-  "appointmentReview": "تقييم الموعد"
+  "appointmentReview": "تقييم الموعد",
+  "markAllAsRead": "تحديد الكل كمقروء",
+  "markAsRead": "تمت القراءة",
+  "noNotificationsTitle": "لا توجد إشعارات بعد",
+  "noNotificationsSubtitle": "عند وصول تحديثات أو تذكيرات المواعيد، ستظهر هنا.",
+  "justNow": "الآن",
+  "minutesAgo": "منذ ${count} د",
+  "hoursAgo": "منذ ${count} س",
+  "daysAgo": "منذ ${count} ي"
 }

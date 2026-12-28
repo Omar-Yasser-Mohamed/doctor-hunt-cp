@@ -1,6 +1,8 @@
+import 'package:doctor_hunt/app/core/di/injectable.dart';
 import 'package:doctor_hunt/app/core/extensions/sized_box_extentions.dart';
 import 'package:doctor_hunt/app/core/extensions/snake_bar_extentions.dart';
 import 'package:doctor_hunt/app/core/routing/app_routes.dart';
+import 'package:doctor_hunt/app/core/shared/notifications/notification_router.dart';
 import 'package:doctor_hunt/app/core/theme/app_colors.dart';
 import 'package:doctor_hunt/app/core/utils/app_validators.dart';
 import 'package:doctor_hunt/app/core/widgets/app_button.dart';
@@ -89,10 +91,17 @@ class _LoginFormState extends State<LoginForm> {
                 if (state is LoginSuccess) {
                   context.read<UserBloc>().add(const GetUserEvent());
 
-                  if (state.user.isPatient) {
-                    const PatientHomeRoute().go(context);
-                  } else if (state.user.isAdmin) {
-                    const AdminDoctorsRoute().go(context);
+                  final handled = getIt<NotificationRouter>()
+                      .resolvePendingNavigation(
+                        user: state.user,
+                        establishBaseRoute: true,
+                      );
+                  if (!handled) {
+                    if (state.user.isPatient) {
+                      const PatientHomeRoute().go(context);
+                    } else if (state.user.isAdmin) {
+                      const AdminDoctorsRoute().go(context);
+                    }
                   }
                 } else if (state is LoginFailure) {
                   context.showErrorSnakbar(message: state.failure.message);

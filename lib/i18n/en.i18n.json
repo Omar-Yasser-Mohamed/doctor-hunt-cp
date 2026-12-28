@@ -308,5 +308,13 @@
   "thankYouForRating": "Thank you for rating",
   "showMyReview": "Show my review",
   "patientNotReviewedYet": "Patient Not Reviewed Yet",
-  "appointmentReview": "Appointment Review"
+  "appointmentReview": "Appointment Review",
+  "markAllAsRead": "Mark all as read",
+  "markAsRead": "Mark read",
+  "noNotificationsTitle": "No Notifications Yet",
+  "noNotificationsSubtitle": "When you receive appointment updates or reminders, they will appear here.",
+  "justNow": "Just now",
+  "minutesAgo": "${count}m ago",
+  "hoursAgo": "${count}h ago",
+  "daysAgo": "${count}d ago"
 }

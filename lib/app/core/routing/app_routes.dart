@@ -30,6 +30,7 @@ import 'package:doctor_hunt/app/features/common/choose_role/presentation/control
 import 'package:doctor_hunt/app/features/common/choose_role/presentation/screens/choose_role_screen.dart';
 import 'package:doctor_hunt/app/features/common/location/presentation/controller/location_picker_bloc/location_picker_bloc.dart';
 import 'package:doctor_hunt/app/features/common/location/presentation/screens/location_picker_screen.dart';
+import 'package:doctor_hunt/app/features/common/notifications/presentation/screens/notifications_screen.dart';
 import 'package:doctor_hunt/app/features/common/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:doctor_hunt/app/features/common/splash/presentation/screens/splash_screen.dart';
 import 'package:doctor_hunt/app/features/common/user/presentation/controller/bloc/user_bloc.dart';
@@ -503,5 +504,15 @@ class ChangePasswordRoute extends GoRouteData with $ChangePasswordRoute {
       create: (context) => getIt<ChangePasswordBloc>(),
       child: const ChangePasswordScreen(),
     );
+  }
+}
+
+@TypedGoRoute<NotificationsRoute>(path: '/notifications')
+class NotificationsRoute extends GoRouteData with $NotificationsRoute {
+  const NotificationsRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return const NotificationsScreen();
   }
 }

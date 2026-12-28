@@ -1,8 +1,8 @@
 import 'package:doctor_hunt/app/core/routing/app_routes.dart';
 import 'package:doctor_hunt/app/core/shared/controllers/locale_bloc/locale_bloc.dart';
 import 'package:doctor_hunt/app/core/theme/app_text_styles.dart';
+import 'package:doctor_hunt/app/core/widgets/notification_button.dart';
 import 'package:doctor_hunt/app/core/widgets/patient_nav_bar.dart';
-import 'package:doctor_hunt/app/core/widgets/profile_image.dart';
 import 'package:doctor_hunt/app/features/common/user/presentation/controller/bloc/user_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,6 +46,7 @@ class HomeHeader extends StatelessWidget {
             ),
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -56,6 +57,7 @@ class HomeHeader extends StatelessWidget {
                         if (state is UserSuccess) {
                           return Text(
                             t.hi(name: state.user.user.name),
+                            overflow: TextOverflow.ellipsis,
                             style: context.light20White,
                           );
                         }
@@ -75,46 +77,65 @@ class HomeHeader extends StatelessWidget {
 
               8.width,
 
-              BlocBuilder<UserBloc, UserState>(
-                builder: (context, state) {
-                  if (state is UserSuccess) {
-                    final hasImage = state.user.user.image != null;
-                    return GestureDetector(
-                      onTap: () {
-                        DrawerControllerProvider.of(context).showDrawer();
-                      },
-                      child: ProfileImage(
-                        name: state.user.user.name,
-                        imageUrl: state.user.user.image,
-                        size: 60.r,
-                        backgroundColor: AppColors.successLight,
-                        border: hasImage
-                            ? null
-                            : Border.all(
-                                color: AppColors.borderGreenSoft,
-                                width: 2,
-                              ),
-                        boxShadow: hasImage
-                            ? null
-                            : const [
-                                BoxShadow(
-                                  color: AppColors.white,
-                                  spreadRadius: 4,
-                                ),
-                              ],
-                        avatarTextStyle: context.bold20Primary,
-                      ),
-                    );
-                  }
-                  return const SizedBox.shrink();
-                },
+              const _HeaderActionBox(
+                child: NotificationButton(
+                  iconColor: AppColors.white,
+                  iconSize: 24,
+                  positionRight: -10,
+                  positionTop: -10,
+                ),
               ),
+
+              8.width,
+
+              const _HomeDrawerButton(),
             ],
           ),
         ),
 
         const _HomeSearchButton(),
       ],
+    );
+  }
+}
+
+class _HeaderActionBox extends StatelessWidget {
+  const _HeaderActionBox({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.white.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _HomeDrawerButton extends StatelessWidget {
+  const _HomeDrawerButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return _HeaderActionBox(
+      child: GestureDetector(
+        onTap: () {
+          DrawerControllerProvider.of(context).showDrawer();
+        },
+        behavior: HitTestBehavior.opaque,
+        child: const Padding(
+          padding: EdgeInsets.all(8.0),
+          child: Icon(
+            Icons.menu_rounded,
+            color: AppColors.white,
+            size: 24,
+          ),
+        ),
+      ),
     );
   }
 }

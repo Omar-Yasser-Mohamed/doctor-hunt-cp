@@ -283,6 +283,14 @@ class TranslationsAr extends Translations with BaseTranslations<AppLocale, Trans
 	@override String get showMyReview => 'عرض تقييمي';
 	@override String get patientNotReviewedYet => 'المريض لم يقيم بعد';
 	@override String get appointmentReview => 'تقييم الموعد';
+	@override String get markAllAsRead => 'تحديد الكل كمقروء';
+	@override String get markAsRead => 'تمت القراءة';
+	@override String get noNotificationsTitle => 'لا توجد إشعارات بعد';
+	@override String get noNotificationsSubtitle => 'عند وصول تحديثات أو تذكيرات المواعيد، ستظهر هنا.';
+	@override String get justNow => 'الآن';
+	@override String minutesAgo({required Object count}) => 'منذ ${count} د';
+	@override String hoursAgo({required Object count}) => 'منذ ${count} س';
+	@override String daysAgo({required Object count}) => 'منذ ${count} ي';
 }
 
 // Path: validations
@@ -663,6 +671,14 @@ extension on TranslationsAr {
 			'showMyReview' => 'عرض تقييمي',
 			'patientNotReviewedYet' => 'المريض لم يقيم بعد',
 			'appointmentReview' => 'تقييم الموعد',
+			'markAllAsRead' => 'تحديد الكل كمقروء',
+			'markAsRead' => 'تمت القراءة',
+			'noNotificationsTitle' => 'لا توجد إشعارات بعد',
+			'noNotificationsSubtitle' => 'عند وصول تحديثات أو تذكيرات المواعيد، ستظهر هنا.',
+			'justNow' => 'الآن',
+			'minutesAgo' => ({required Object count}) => 'منذ ${count} د',
+			'hoursAgo' => ({required Object count}) => 'منذ ${count} س',
+			'daysAgo' => ({required Object count}) => 'منذ ${count} ي',
 			_ => null,
 		};
 	}

@@ -14,6 +14,8 @@ import 'package:doctor_hunt/app/core/app_events/app_event_bus.dart' as _i275;
 import 'package:doctor_hunt/app/core/di/di_module.dart' as _i984;
 import 'package:doctor_hunt/app/core/shared/controllers/locale_bloc/locale_bloc.dart'
     as _i196;
+import 'package:doctor_hunt/app/core/shared/notifications/notification_router.dart'
+    as _i384;
 import 'package:doctor_hunt/app/core/shared/services/device_registration_service.dart'
     as _i148;
 import 'package:doctor_hunt/app/core/shared/services/fcm_service.dart' as _i414;
@@ -21,6 +23,8 @@ import 'package:doctor_hunt/app/core/shared/services/image_picker_service.dart'
     as _i873;
 import 'package:doctor_hunt/app/core/shared/services/installation_id_service.dart'
     as _i627;
+import 'package:doctor_hunt/app/core/shared/services/local_notification_service.dart'
+    as _i214;
 import 'package:doctor_hunt/app/core/shared/services/notification_permission_service.dart'
     as _i475;
 import 'package:doctor_hunt/app/core/shared/services/storage_service.dart'
@@ -113,6 +117,14 @@ import 'package:doctor_hunt/app/features/common/location/data/services/location_
     as _i862;
 import 'package:doctor_hunt/app/features/common/location/presentation/controller/location_picker_bloc/location_picker_bloc.dart'
     as _i302;
+import 'package:doctor_hunt/app/features/common/notifications/data/repos/notifications_repo.dart'
+    as _i902;
+import 'package:doctor_hunt/app/features/common/notifications/data/repos/notifications_repo_impl.dart'
+    as _i404;
+import 'package:doctor_hunt/app/features/common/notifications/data/service/notifications_service.dart'
+    as _i121;
+import 'package:doctor_hunt/app/features/common/notifications/presentation/controller/notifications_bloc/notifications_bloc.dart'
+    as _i126;
 import 'package:doctor_hunt/app/features/common/user/data/repos/user_repo.dart'
     as _i347;
 import 'package:doctor_hunt/app/features/common/user/data/repos/user_repo_impl.dart'
@@ -182,7 +194,10 @@ import 'package:doctor_hunt/app/features/patient/patient_profile/data/service/pa
 import 'package:doctor_hunt/app/features/patient/patient_profile/presentation/controller/patient_update_profile_bloc/patient_update_profile_bloc.dart'
     as _i305;
 import 'package:firebase_messaging/firebase_messaging.dart' as _i892;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    as _i163;
 import 'package:get_it/get_it.dart' as _i174;
+import 'package:go_router/go_router.dart' as _i583;
 import 'package:google_sign_in/google_sign_in.dart' as _i116;
 import 'package:image_picker/image_picker.dart' as _i183;
 import 'package:injectable/injectable.dart' as _i526;
@@ -205,7 +220,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i892.FirebaseMessaging>(
       () => appModule.firebaseMessaging,
     );
+    gh.lazySingleton<_i163.FlutterLocalNotificationsPlugin>(
+      () => appModule.localNotificationsPlugin,
+    );
     gh.lazySingleton<_i706.Uuid>(() => appModule.uuid);
+    gh.lazySingleton<_i583.GoRouter>(() => appModule.goRouter);
     await gh.lazySingletonAsync<_i755.StorageService>(
       () => _i755.StorageService.create(),
       preResolve: true,
@@ -291,6 +310,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i307.PatientDoctorDetailsService>(),
       ),
     );
+    gh.lazySingleton<_i121.NotificationsService>(
+      () => _i121.NotificationsServiceImpl(gh<_i454.SupabaseClient>()),
+    );
     gh.lazySingleton<_i488.DoctorManagementRepo>(
       () => _i528.DoctorManagementRepoImpl(gh<_i40.DoctorManagementService>()),
     );
@@ -362,6 +384,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i228.PatientAppointmentsService>(),
       ),
     );
+    gh.lazySingleton<_i902.NotificationsRepo>(
+      () => _i404.NotificationsRepoImpl(gh<_i121.NotificationsService>()),
+    );
     gh.factory<_i1051.AdminDoctorDetailsBloc>(
       () => _i1051.AdminDoctorDetailsBloc(
         gh<_i648.AdminDoctorDetailsRepo>(),
@@ -406,6 +431,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i148.DeviceRegistrationService>(),
       ),
     );
+    gh.lazySingleton<_i126.NotificationsBloc>(
+      () => _i126.NotificationsBloc(gh<_i902.NotificationsRepo>()),
+    );
     gh.factory<_i730.PatientAppointmentsBloc>(
       () => _i730.PatientAppointmentsBloc(
         gh<_i444.PatientAppointmentsRepo>(),
@@ -417,13 +445,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i305.PatientUpdateProfileBloc(
         gh<_i534.PatientProfileRepo>(),
         gh<_i873.ImagePickerService>(),
-      ),
-    );
-    gh.lazySingleton<_i414.FcmService>(
-      () => _i414.FcmServiceImpl(
-        gh<_i892.FirebaseMessaging>(),
-        gh<_i475.NotificationPermissionService>(),
-        gh<_i148.DeviceRegistrationService>(),
       ),
     );
     gh.lazySingleton<_i716.UserBloc>(
@@ -451,17 +472,37 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i169.AppointmentSlotsGenerator>(),
       ),
     );
-    gh.lazySingleton<_i722.AuthService>(
-      () => _i722.AuthServiceImpl(
-        gh<_i454.SupabaseClient>(),
-        gh<_i116.GoogleSignIn>(),
-        gh<_i414.FcmService>(),
-      ),
+    gh.lazySingleton<_i384.NotificationRouter>(
+      () =>
+          _i384.NotificationRouter(gh<_i583.GoRouter>(), gh<_i716.UserBloc>()),
     );
     gh.factory<_i325.AdminDoctorsBloc>(
       () => _i325.AdminDoctorsBloc(
         gh<_i893.AdminDoctorsRepo>(),
         gh<_i275.AppEventBus>(),
+      ),
+    );
+    gh.lazySingleton<_i214.LocalNotificationService>(
+      () => _i214.LocalNotificationServiceImpl(
+        gh<_i163.FlutterLocalNotificationsPlugin>(),
+        gh<_i384.NotificationRouter>(),
+      ),
+    );
+    gh.lazySingleton<_i414.FcmService>(
+      () => _i414.FcmServiceImpl(
+        gh<_i892.FirebaseMessaging>(),
+        gh<_i475.NotificationPermissionService>(),
+        gh<_i148.DeviceRegistrationService>(),
+        gh<_i384.NotificationRouter>(),
+        gh<_i214.LocalNotificationService>(),
+      ),
+    );
+    gh.lazySingleton<_i722.AuthService>(
+      () => _i722.AuthServiceImpl(
+        gh<_i454.SupabaseClient>(),
+        gh<_i116.GoogleSignIn>(),
+        gh<_i414.FcmService>(),
+        gh<_i384.NotificationRouter>(),
       ),
     );
     gh.lazySingleton<_i619.AuthRepo>(

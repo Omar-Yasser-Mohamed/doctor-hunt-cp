@@ -1,4 +1,7 @@
+import 'package:doctor_hunt/app/core/routing/app_routes.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
@@ -20,5 +23,12 @@ abstract class AppModule {
   FirebaseMessaging get firebaseMessaging => FirebaseMessaging.instance;
 
   @lazySingleton
+  FlutterLocalNotificationsPlugin get localNotificationsPlugin =>
+      FlutterLocalNotificationsPlugin();
+
+  @lazySingleton
   Uuid get uuid => const Uuid();
+
+  @lazySingleton
+  GoRouter get goRouter => router;
 }
