@@ -14,6 +14,8 @@ import 'package:doctor_hunt/app/core/app_events/app_event_bus.dart' as _i275;
 import 'package:doctor_hunt/app/core/di/di_module.dart' as _i984;
 import 'package:doctor_hunt/app/core/shared/controllers/locale_bloc/locale_bloc.dart'
     as _i196;
+import 'package:doctor_hunt/app/core/shared/controllers/notification_preferences_bloc/notification_preferences_bloc.dart'
+    as _i772;
 import 'package:doctor_hunt/app/core/shared/notifications/notification_router.dart'
     as _i384;
 import 'package:doctor_hunt/app/core/shared/services/device_registration_service.dart'
@@ -495,7 +497,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i148.DeviceRegistrationService>(),
         gh<_i384.NotificationRouter>(),
         gh<_i214.LocalNotificationService>(),
+        gh<_i755.StorageService>(),
       ),
+    );
+    gh.lazySingleton<_i772.NotificationPreferencesBloc>(
+      () => _i772.NotificationPreferencesBloc(gh<_i414.FcmService>()),
     );
     gh.lazySingleton<_i722.AuthService>(
       () => _i722.AuthServiceImpl(

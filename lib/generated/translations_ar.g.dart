@@ -224,7 +224,10 @@ class TranslationsAr extends Translations with BaseTranslations<AppLocale, Trans
 	@override String get profileUpdatedSuccessfully => 'تم تحديث الملف الشخصي بنجاح!';
 	@override String get accountSettings => 'إعدادات الحساب';
 	@override String get notifications => 'الإشعارات';
+	@override String get notificationsSubtitle => 'إدارة تنبيهات الإشعارات';
+	@override String get notificationPermissionDenied => 'يرجى تفعيل الإشعارات من إعدادات الجهاز.';
 	@override String get privacyPolicy => 'سياسة الخصوصية';
+	@override String get privacyPolicySubtitle => 'اطّلع على الشروط وسياسة الخصوصية';
 	@override String get moreOptions => 'المزيد من الخيارات';
 	@override String get languages => 'اللغات';
 	@override String get doctorHuntPrivacyPolicyTitle => 'سياسة الخصوصية لتطبيقات Doctor Hunt';
@@ -612,7 +615,10 @@ extension on TranslationsAr {
 			'profileUpdatedSuccessfully' => 'تم تحديث الملف الشخصي بنجاح!',
 			'accountSettings' => 'إعدادات الحساب',
 			'notifications' => 'الإشعارات',
+			'notificationsSubtitle' => 'إدارة تنبيهات الإشعارات',
+			'notificationPermissionDenied' => 'يرجى تفعيل الإشعارات من إعدادات الجهاز.',
 			'privacyPolicy' => 'سياسة الخصوصية',
+			'privacyPolicySubtitle' => 'اطّلع على الشروط وسياسة الخصوصية',
 			'moreOptions' => 'المزيد من الخيارات',
 			'languages' => 'اللغات',
 			'doctorHuntPrivacyPolicyTitle' => 'سياسة الخصوصية لتطبيقات Doctor Hunt',

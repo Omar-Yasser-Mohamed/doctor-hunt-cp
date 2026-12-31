@@ -594,8 +594,17 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Notifications'
 	String get notifications => 'Notifications';
 
+	/// en: 'Manage push notification alerts'
+	String get notificationsSubtitle => 'Manage push notification alerts';
+
+	/// en: 'Please enable notifications from device settings.'
+	String get notificationPermissionDenied => 'Please enable notifications from device settings.';
+
 	/// en: 'Privacy Policy'
 	String get privacyPolicy => 'Privacy Policy';
+
+	/// en: 'Read our terms and privacy policy'
+	String get privacyPolicySubtitle => 'Read our terms and privacy policy';
 
 	/// en: 'More options'
 	String get moreOptions => 'More options';
@@ -1225,7 +1234,10 @@ extension on Translations {
 			'profileUpdatedSuccessfully' => 'Profile updated successfully!',
 			'accountSettings' => 'Account settings',
 			'notifications' => 'Notifications',
+			'notificationsSubtitle' => 'Manage push notification alerts',
+			'notificationPermissionDenied' => 'Please enable notifications from device settings.',
 			'privacyPolicy' => 'Privacy Policy',
+			'privacyPolicySubtitle' => 'Read our terms and privacy policy',
 			'moreOptions' => 'More options',
 			'languages' => 'Languages',
 			'doctorHuntPrivacyPolicyTitle' => 'Doctor Hunt Apps Privacy Policy',

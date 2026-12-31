@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:doctor_hunt/app/core/constants/hive_constants.dart';
 import 'package:doctor_hunt/app/core/shared/notifications/notification_payload.dart';
 import 'package:doctor_hunt/app/core/shared/notifications/notification_router.dart';
 import 'package:doctor_hunt/app/core/shared/services/device_registration_service.dart';
 import 'package:doctor_hunt/app/core/shared/services/fcm_service.dart';
 import 'package:doctor_hunt/app/core/shared/services/local_notification_service.dart';
 import 'package:doctor_hunt/app/core/shared/services/notification_permission_service.dart';
+import 'package:doctor_hunt/app/core/shared/services/storage_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -23,6 +25,8 @@ class MockNotificationRouter extends Mock implements NotificationRouter {}
 class MockLocalNotificationService extends Mock
     implements LocalNotificationService {}
 
+class MockStorageService extends Mock implements StorageService {}
+
 class FakeNotificationPayload extends Fake implements NotificationPayload {}
 
 class FakeRemoteMessage extends Fake implements RemoteMessage {}
@@ -33,6 +37,7 @@ void main() {
   late MockDeviceRegistrationService mockDeviceService;
   late MockNotificationRouter mockRouter;
   late MockLocalNotificationService mockLocalNotificationService;
+  late MockStorageService mockStorageService;
   late StreamController<RemoteMessage> onMessageController;
   late StreamController<RemoteMessage> onMessageOpenedAppController;
   late FcmServiceImpl fcmService;
@@ -51,9 +56,23 @@ void main() {
     mockDeviceService = MockDeviceRegistrationService();
     mockRouter = MockNotificationRouter();
     mockLocalNotificationService = MockLocalNotificationService();
+    mockStorageService = MockStorageService();
     onMessageController = StreamController<RemoteMessage>.broadcast();
     onMessageOpenedAppController = StreamController<RemoteMessage>.broadcast();
 
+    when(
+      () => mockStorageService.getBool(HiveConstants.notificationsEnabledKey),
+    ).thenReturn(null);
+    when(
+      () => mockStorageService.saveBool(any(), any()),
+    ).thenAnswer((_) async {});
+    when(
+      () => mockDeviceService.deactivateCurrentDevice(),
+    ).thenAnswer((_) async {});
+    when(
+      () => mockMessaging.onRegistered,
+    ).thenAnswer((_) => const Stream<String>.empty());
+    when(() => mockMessaging.register()).thenAnswer((_) async {});
     when(
       () => mockMessaging.getInitialMessage(),
     ).thenAnswer((_) async => null);
@@ -73,6 +92,7 @@ void main() {
       mockDeviceService,
       mockRouter,
       mockLocalNotificationService,
+      mockStorageService,
       onMessageStream: onMessageController.stream,
       onMessageOpenedAppStream: onMessageOpenedAppController.stream,
     );
@@ -157,6 +177,64 @@ void main() {
           source: NotificationNavigationSource.terminated,
         ),
       ).called(1);
+    });
+  });
+
+  group('FcmServiceImpl notification preference toggle', () {
+    test('defaults preference to true when unset', () {
+      expect(fcmService.getNotificationsPreference(), isTrue);
+    });
+
+    test('returns false effectively when OS permission is denied', () async {
+      when(
+        () => mockPermissionService.isPermissionGranted(),
+      ).thenAnswer((_) async => false);
+
+      expect(await fcmService.areNotificationsEffectivelyEnabled(), isFalse);
+    });
+
+    test('deactivates device and persists false when disabled', () async {
+      final result = await fcmService.setNotificationsEnabled(false);
+
+      expect(result, isFalse);
+      verify(
+        () => mockStorageService.saveBool(
+          HiveConstants.notificationsEnabledKey,
+          false,
+        ),
+      ).called(1);
+      verify(() => mockDeviceService.deactivateCurrentDevice()).called(1);
+    });
+
+    test('does not enable when OS permission is denied', () async {
+      when(
+        () => mockPermissionService.requestPermission(force: true),
+      ).thenAnswer((_) async => AuthorizationStatus.denied);
+
+      final result = await fcmService.setNotificationsEnabled(true);
+
+      expect(result, isFalse);
+      verifyNever(() => mockMessaging.register());
+    });
+
+    test('saves true and registers device when enabled and permitted', () async {
+      when(
+        () => mockPermissionService.requestPermission(force: true),
+      ).thenAnswer((_) async => AuthorizationStatus.authorized);
+      when(
+        () => mockPermissionService.isPermissionGranted(),
+      ).thenAnswer((_) async => true);
+
+      final result = await fcmService.setNotificationsEnabled(true);
+
+      expect(result, isTrue);
+      verify(
+        () => mockStorageService.saveBool(
+          HiveConstants.notificationsEnabledKey,
+          true,
+        ),
+      ).called(1);
+      verify(() => mockMessaging.register()).called(1);
     });
   });
 }

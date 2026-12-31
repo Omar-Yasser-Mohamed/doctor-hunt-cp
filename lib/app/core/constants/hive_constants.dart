@@ -5,4 +5,5 @@ abstract final class HiveConstants {
   static const String installationIdKey = 'installation_id';
   static const String notificationPermissionRequestedKey =
       'notification_permission_requested';
+  static const String notificationsEnabledKey = 'notifications_enabled';
 }

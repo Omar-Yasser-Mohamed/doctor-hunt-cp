@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:doctor_hunt/app/core/constants/hive_constants.dart';
 import 'package:doctor_hunt/app/core/shared/notifications/notification_payload.dart';
 import 'package:doctor_hunt/app/core/shared/notifications/notification_router.dart';
 import 'package:doctor_hunt/app/core/shared/services/device_registration_service.dart';
 import 'package:doctor_hunt/app/core/shared/services/local_notification_service.dart';
 import 'package:doctor_hunt/app/core/shared/services/notification_permission_service.dart';
+import 'package:doctor_hunt/app/core/shared/services/storage_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
@@ -13,6 +15,10 @@ abstract class FcmService {
   void initializeRegistrationListener();
   Future<void> initializeNotificationListeners();
   void startPostAuthDeviceRegistration();
+  bool getNotificationsPreference();
+  Future<bool> areNotificationsEffectivelyEnabled();
+  Future<bool> setNotificationsEnabled(bool enabled);
+  Future<void> registerCurrentDeviceIfPermitted();
   Future<void> deactivateCurrentDevice();
   Future<void> dispose();
 }
@@ -25,6 +31,7 @@ class FcmServiceImpl implements FcmService {
     this._deviceRegistrationService,
     this._notificationRouter,
     this._localNotificationService,
+    this._storageService,
   ) : _onMessageStream = FirebaseMessaging.onMessage,
       _onMessageOpenedAppStream = FirebaseMessaging.onMessageOpenedApp;
 
@@ -34,7 +41,8 @@ class FcmServiceImpl implements FcmService {
     this._notificationPermissionService,
     this._deviceRegistrationService,
     this._notificationRouter,
-    this._localNotificationService, {
+    this._localNotificationService,
+    this._storageService, {
     required Stream<RemoteMessage> onMessageStream,
     required Stream<RemoteMessage> onMessageOpenedAppStream,
   }) : _onMessageStream = onMessageStream,
@@ -45,6 +53,7 @@ class FcmServiceImpl implements FcmService {
   final DeviceRegistrationService _deviceRegistrationService;
   final NotificationRouter _notificationRouter;
   final LocalNotificationService _localNotificationService;
+  final StorageService _storageService;
   final Stream<RemoteMessage> _onMessageStream;
   final Stream<RemoteMessage> _onMessageOpenedAppStream;
 
@@ -61,6 +70,9 @@ class FcmServiceImpl implements FcmService {
 
     _registeredSubscription = _firebaseMessaging.onRegistered.listen(
       (fid) {
+        if (!getNotificationsPreference()) {
+          return;
+        }
         unawaited(
           _deviceRegistrationService.registerCurrentDevice(fid: fid),
         );
@@ -82,6 +94,9 @@ class FcmServiceImpl implements FcmService {
 
     _onMessageSubscription = _onMessageStream.listen(
       (message) {
+        if (!getNotificationsPreference()) {
+          return;
+        }
         unawaited(_localNotificationService.showFromRemoteMessage(message));
       },
       onError: (Object error) {
@@ -123,12 +138,73 @@ class FcmServiceImpl implements FcmService {
   }
 
   @override
+  bool getNotificationsPreference() {
+    return _storageService.getBool(HiveConstants.notificationsEnabledKey) ??
+        true;
+  }
+
+  @override
+  Future<bool> areNotificationsEffectivelyEnabled() async {
+    if (!getNotificationsPreference()) {
+      return false;
+    }
+    return _notificationPermissionService.isPermissionGranted();
+  }
+
+  @override
+  Future<bool> setNotificationsEnabled(bool enabled) async {
+    if (!enabled) {
+      await _storageService.saveBool(
+        HiveConstants.notificationsEnabledKey,
+        false,
+      );
+      await _deviceRegistrationService.deactivateCurrentDevice();
+      return false;
+    }
+
+    final status = await _notificationPermissionService.requestPermission(
+      force: true,
+    );
+    final isGranted =
+        status == AuthorizationStatus.authorized ||
+        status == AuthorizationStatus.provisional;
+
+    if (!isGranted) {
+      return false;
+    }
+
+    await _storageService.saveBool(
+      HiveConstants.notificationsEnabledKey,
+      true,
+    );
+    await registerCurrentDeviceIfPermitted();
+    return true;
+  }
+
+  @override
+  Future<void> registerCurrentDeviceIfPermitted() async {
+    if (!getNotificationsPreference()) {
+      return;
+    }
+    final isGranted = await _notificationPermissionService
+        .isPermissionGranted();
+    if (!isGranted) {
+      return;
+    }
+    initializeRegistrationListener();
+    await _firebaseMessaging.register();
+  }
+
+  @override
   void startPostAuthDeviceRegistration() {
     unawaited(_requestPermissionAndRegister());
   }
 
   Future<void> _requestPermissionAndRegister() async {
     try {
+      if (!getNotificationsPreference()) {
+        return;
+      }
       final status = await _notificationPermissionService.requestPermission();
       if (status == AuthorizationStatus.authorized ||
           status == AuthorizationStatus.provisional) {
