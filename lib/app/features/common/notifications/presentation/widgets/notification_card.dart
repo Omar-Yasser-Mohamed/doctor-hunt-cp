@@ -24,6 +24,9 @@ class NotificationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isUnread = !notification.isRead;
     final visual = _resolveVisual(notification.type);
+    final locale = TranslationProvider.of(context).locale;
+    final displayTitle = notification.localizedTitle(locale);
+    final displayBody = notification.localizedBody(locale);
 
     return Slidable(
       key: ValueKey(notification.id),
@@ -96,14 +99,16 @@ class NotificationCard extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
-                              notification.title,
-                              style: isUnread
-                                  ? context.semiBold14TextMain
-                                  : context.medium14TextMain,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                            child: displayTitle.isNotEmpty
+                                ? Text(
+                                    displayTitle,
+                                    style: isUnread
+                                        ? context.semiBold14TextMain
+                                        : context.medium14TextMain,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  )
+                                : const SizedBox.shrink(),
                           ),
                           if (isUnread) ...[
                             8.width,
@@ -118,13 +123,15 @@ class NotificationCard extends StatelessWidget {
                           ],
                         ],
                       ),
-                      4.height,
-                      Text(
-                        notification.body,
-                        style: context.regular12TextSub,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      if (displayBody.isNotEmpty) ...[
+                        4.height,
+                        Text(
+                          displayBody,
+                          style: context.regular12TextSub,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                       6.height,
                       Text(
                         _formatTimeAgo(notification.createdAt),

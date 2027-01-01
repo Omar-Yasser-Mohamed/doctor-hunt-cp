@@ -266,27 +266,168 @@ void main() {
       },
     );
 
-    test('supports live dispatch-notifications payload using action and reference_id', () {
+    test(
+      'supports live dispatch-notifications payload using action and reference_id',
+      () {
+        notificationRouter.markRouterReady();
+        when(() => mockUserBloc.user).thenReturn(adminUser);
+        setCurrentPath('/adminDoctors');
+
+        final payload = NotificationPayload.fromMap(const {
+          'notification_id': '22222222-2222-4222-8222-222222222222',
+          'action': 'view_review',
+          'reference_type': 'appointment',
+          'reference_id': validAppointmentId,
+        });
+
+        final handled = notificationRouter.handleNotificationTap(
+          payload,
+          source: NotificationNavigationSource.background,
+        );
+
+        expect(handled, isTrue);
+        verify(
+          () => mockRouter.push('/appointmentDetails/$validAppointmentId'),
+        ).called(1);
+      },
+    );
+
+    test(
+      'preserves pending payload when router is not ready and resolves after both router and user are ready',
+      () {
+        final payload = NotificationPayload.fromMap(const {
+          'type': 'appointment_reminder_24h',
+          'appointment_id': validAppointmentId,
+        });
+
+        // Terminated notification arrives before router or user is ready.
+        when(() => mockUserBloc.user).thenReturn(null);
+        final handledAtStart = notificationRouter.handleNotificationTap(
+          payload,
+          source: NotificationNavigationSource.terminated,
+        );
+
+        expect(handledAtStart, isFalse);
+        expect(notificationRouter.hasPendingPayload, isTrue);
+
+        // User loads before router is ready -> must NOT consume payload yet.
+        when(() => mockUserBloc.user).thenReturn(patientUser);
+        final resolvedBeforeRouterReady = notificationRouter
+            .resolvePendingNavigation(
+              user: patientUser,
+              establishBaseRoute: true,
+            );
+
+        expect(resolvedBeforeRouterReady, isFalse);
+        expect(notificationRouter.hasPendingPayload, isTrue);
+        verifyNever(() => mockRouter.go(any()));
+        verifyNever(() => mockRouter.push(any()));
+
+        // Router becomes ready -> pending navigation now resolves once.
+        notificationRouter.markRouterReady();
+        final resolvedAfterRouterReady = notificationRouter
+            .resolvePendingNavigation(
+              user: patientUser,
+              establishBaseRoute: true,
+            );
+
+        expect(resolvedAfterRouterReady, isTrue);
+        expect(notificationRouter.hasPendingPayload, isFalse);
+        verifyInOrder([
+          () => mockRouter.go('/patientHome'),
+          () => mockRouter.push('/appointmentDetails/$validAppointmentId'),
+        ]);
+
+        // Subsequent calls must not navigate again.
+        clearInteractions(mockRouter);
+        final resolvedAgain = notificationRouter.resolvePendingNavigation(
+          user: patientUser,
+          establishBaseRoute: true,
+        );
+        expect(resolvedAgain, isFalse);
+        verifyNever(() => mockRouter.go(any()));
+        verifyNever(() => mockRouter.push(any()));
+      },
+    );
+
+    test(
+      'resolves pending payload when router becomes ready before user loads',
+      () {
+        final payload = NotificationPayload.fromMap(const {
+          'type': 'appointment_reminder_1h',
+          'appointment_id': validAppointmentId,
+        });
+
+        when(() => mockUserBloc.user).thenReturn(null);
+        notificationRouter.handleNotificationTap(
+          payload,
+          source: NotificationNavigationSource.terminated,
+        );
+
+        // Router becomes ready while user is still loading.
+        notificationRouter.markRouterReady();
+        final resolvedWithoutUser = notificationRouter.resolvePendingNavigation(
+          establishBaseRoute: true,
+        );
+        expect(resolvedWithoutUser, isFalse);
+        expect(notificationRouter.hasPendingPayload, isTrue);
+
+        // User finishes loading -> pending navigation resolves.
+        final resolvedWithUser = notificationRouter.resolvePendingNavigation(
+          user: patientUser,
+          establishBaseRoute: true,
+        );
+        expect(resolvedWithUser, isTrue);
+        expect(notificationRouter.hasPendingPayload, isFalse);
+        verifyInOrder([
+          () => mockRouter.go('/patientHome'),
+          () => mockRouter.push('/appointmentDetails/$validAppointmentId'),
+        ]);
+      },
+    );
+
+    test('does not push duplicate route when already viewing destination', () {
       notificationRouter.markRouterReady();
-      when(() => mockUserBloc.user).thenReturn(adminUser);
-      setCurrentPath('/adminDoctors');
+      when(() => mockUserBloc.user).thenReturn(patientUser);
+      setCurrentPath('/appointmentDetails/$validAppointmentId');
 
       final payload = NotificationPayload.fromMap(const {
-        'notification_id': '22222222-2222-4222-8222-222222222222',
-        'action': 'view_review',
-        'reference_type': 'appointment',
-        'reference_id': validAppointmentId,
+        'type': 'appointment_booked',
+        'appointment_id': validAppointmentId,
       });
 
       final handled = notificationRouter.handleNotificationTap(
         payload,
-        source: NotificationNavigationSource.background,
+        source: NotificationNavigationSource.foreground,
       );
 
       expect(handled, isTrue);
-      verify(
-        () => mockRouter.push('/appointmentDetails/$validAppointmentId'),
-      ).called(1);
+      verifyNever(() => mockRouter.push(any()));
     });
+
+    test(
+      'blocks admin-only pending payload when patient user loads after cold start',
+      () {
+        final payload = NotificationPayload.fromMap(const {
+          'type': 'daily_appointments_summary',
+        });
+
+        notificationRouter.handleNotificationTap(
+          payload,
+          source: NotificationNavigationSource.terminated,
+        );
+        notificationRouter.markRouterReady();
+
+        final handled = notificationRouter.resolvePendingNavigation(
+          user: patientUser,
+          establishBaseRoute: true,
+        );
+
+        expect(handled, isFalse);
+        expect(notificationRouter.hasPendingPayload, isFalse);
+        verifyNever(() => mockRouter.go(any()));
+        verifyNever(() => mockRouter.push(any()));
+      },
+    );
   });
 }

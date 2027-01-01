@@ -1,6 +1,7 @@
 import 'package:doctor_hunt/app/core/di/injectable.dart';
 import 'package:doctor_hunt/app/core/routing/app_routes.dart';
 import 'package:doctor_hunt/app/core/shared/controllers/locale_bloc/locale_bloc.dart';
+import 'package:doctor_hunt/app/core/shared/notifications/notification_router.dart';
 import 'package:doctor_hunt/app/core/theme/app_theme.dart';
 import 'package:doctor_hunt/app/core/utils/app_toasts.dart';
 import 'package:doctor_hunt/app/features/common/notifications/presentation/controller/notifications_bloc/notifications_bloc.dart';
@@ -80,6 +81,11 @@ class DoctorHuntApp extends StatelessWidget {
                                   ..add(
                                     const StartNotificationsRealtimeEvent(),
                                   );
+                                getIt<NotificationRouter>()
+                                    .resolvePendingNavigation(
+                                      user: state.user,
+                                      establishBaseRoute: true,
+                                    );
                               } else if (state is UserEmpty) {
                                 notificationsBloc.add(
                                   const ResetNotificationsEvent(),

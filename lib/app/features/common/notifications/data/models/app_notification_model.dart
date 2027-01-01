@@ -1,5 +1,6 @@
 import 'package:doctor_hunt/app/core/shared/notifications/notification_payload.dart';
 import 'package:doctor_hunt/app/core/shared/notifications/notification_type.dart';
+import 'package:doctor_hunt/generated/translations.g.dart';
 import 'package:equatable/equatable.dart';
 
 class AppNotificationModel extends Equatable {
@@ -93,6 +94,37 @@ class AppNotificationModel extends Equatable {
     'notification_id': id,
     'type': type.value,
   });
+
+  String localizedTitle([AppLocale? locale]) {
+    final activeLocale = locale ?? LocaleSettings.currentLocale;
+    final englishTitle = title.trim();
+    final arabicTitle = _readNonEmptyDataString('title_ar');
+
+    if (activeLocale == AppLocale.ar) {
+      return arabicTitle ?? englishTitle;
+    }
+
+    return englishTitle.isNotEmpty ? englishTitle : (arabicTitle ?? '');
+  }
+
+  String localizedBody([AppLocale? locale]) {
+    final activeLocale = locale ?? LocaleSettings.currentLocale;
+    final englishBody = body.trim();
+    final arabicBody = _readNonEmptyDataString('body_ar');
+
+    if (activeLocale == AppLocale.ar) {
+      return arabicBody ?? englishBody;
+    }
+
+    return englishBody.isNotEmpty ? englishBody : (arabicBody ?? '');
+  }
+
+  String? _readNonEmptyDataString(String key) {
+    final value = data[key];
+    if (value == null) return null;
+    final trimmed = value.toString().trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
 
   @override
   List<Object?> get props => [

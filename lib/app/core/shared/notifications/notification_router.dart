@@ -88,6 +88,10 @@ class NotificationRouter {
     }
 
     final currentPath = _currentPath;
+    if (currentPath == roleAllowedTarget) {
+      return true;
+    }
+
     if (source == NotificationNavigationSource.background &&
         _authPaths.contains(currentPath)) {
       _goToBaseThenPush(currentUser, roleAllowedTarget);
@@ -106,6 +110,10 @@ class NotificationRouter {
     CurrentUserModel? user,
     bool establishBaseRoute = true,
   }) {
+    if (!_isRouterReady) {
+      return false;
+    }
+
     final payload = _pendingPayload;
     if (payload == null) {
       return false;
@@ -123,9 +131,15 @@ class NotificationRouter {
       return false;
     }
 
-    if (establishBaseRoute || _authPaths.contains(_currentPath)) {
+    final currentPath = _currentPath;
+    if (targetLocation == const AdminAppointmentsRoute().location) {
+      _router.go(targetLocation);
+      return true;
+    }
+
+    if (establishBaseRoute || _authPaths.contains(currentPath)) {
       _goToBaseThenPush(activeUser, targetLocation);
-    } else {
+    } else if (currentPath != targetLocation) {
       _router.push(targetLocation);
     }
 
