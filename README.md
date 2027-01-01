@@ -9,6 +9,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?style=for-the-badge&logo=Flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-%230175C2.svg?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
 [![Supabase](https://img.shields.io/badge/Supabase-%233ECF8E.svg?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com)
+[![Firebase](https://img.shields.io/badge/Firebase_FCM-%23FFCA28.svg?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com)
 [![BLoC](https://img.shields.io/badge/State_Management-BLoC%2FCubit-blue.svg?style=for-the-badge)](https://bloclibrary.dev)
 [![Architecture](https://img.shields.io/badge/Architecture-Feature--First%20MVVM%20%2B%20EDA-purple.svg?style=for-the-badge)](#technical-architecture)
 [![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](#license)
@@ -29,6 +30,8 @@
 - [Feature Matrix](#-feature-matrix)
   - [Patient Experience](#patient-experience)
   - [Admin Clinic Management](#admin-clinic-management)
+  - [Notifications & Real-Time Alerts (Shared)](#notifications--real-time-alerts-shared)
+- [Notifications & Push Ecosystem](#-notifications--push-ecosystem)
 - [Technical Architecture](#-technical-architecture)
 - [Technology Stack](#-technology-stack)
 - [Database & Backend Design](#-database--backend-design)
@@ -50,8 +53,8 @@ Finding the right doctor and booking an appointment should be effortless — but
 
 ### The Flow in One Line
 ```
-Patient: Find Doctor ➔ View Profile ➔ Pick Date & Slot ➔ Book ➔ Rate After Visit
-Admin:   Add Doctor ➔ Set Schedule ➔ Monitor Appointments ➔ Mark Complete / Cancel
+Patient: Find Doctor ➔ View Profile ➔ Pick Date & Slot ➔ Book ➔ Get Reminders ➔ Rate After Visit
+Admin:   Add Doctor ➔ Set Schedule ➔ Receive Live Alerts ➔ Monitor Appointments ➔ Complete / Cancel
 ```
 
 ---
@@ -69,6 +72,7 @@ Find Doctor ➔ Doctor Details ➔ Select Date & Slot ➔ Instant Booking ➔ Po
 2. **Strict 3-State Lifecycle**: Appointments follow an immutable 3-state state machine: `Upcoming` ➔ `Completed` or `Cancelled`.
 3. **No Standalone Doctor Login**: Doctors are managed and scheduled exclusively through the Clinic Admin Portal, keeping doctor management agile and operationally secure.
 4. **Resilient Scheduling Engine**: Dynamic slot generation based on weekly working days, start/end hours, configurable slot durations, and automatic exclusion of booked slots and elapsed past times.
+5. **Transactional Outbox & Reliable Push Delivery**: Every notification event is persisted atomically inside PostgreSQL alongside an outbox job (`notification_outbox`), dispatched immediately via webhook with a `pg_cron` fallback worker, tracked per device in `notification_deliveries`, and streamed live to the inbox via Supabase Realtime.
 
 ---
 
@@ -156,6 +160,64 @@ Find Doctor ➔ Doctor Details ➔ Select Date & Slot ➔ Instant Booking ➔ Po
 
 ---
 
+### Notifications & Real-Time Alerts (Shared)
+- **In-App Notifications Inbox**:
+  - Dedicated `NotificationsScreen` accessible to both Patients and Admins with live unread badge counter.
+  - Paginated history ordered chronologically with pull-to-refresh and shimmer loading states.
+  - Swipe-to-mark-as-read (`flutter_slidable`) on unread cards and one-tap **Mark All as Read**.
+- **Real-Time Inbox Sync**:
+  - Subscribed directly to Supabase Realtime (`INSERT` & `UPDATE` Postgres changes) scoped to `recipient_user_id` for instant badge and list updates without manual refreshes.
+- **Push & Foreground Notifications**:
+  - **Firebase Cloud Messaging (FCM)** for background and terminated-state push notifications across user devices.
+  - **Local Heads-Up Notifications** (`flutter_local_notifications`) for clean foreground alert presentation.
+- **8 Localized Notification Types**:
+  - `appointment_booked`, `appointment_cancelled`, `appointment_completed`, `review_submitted`, `appointment_reminder_24h`, `appointment_reminder_1h`, `doctor_deactivated`, and `daily_appointments_summary` — with bilingual Arabic/English rendering and contextual icons/colors.
+- **Smart Role-Aware Deep Linking (`NotificationRouter`)**:
+  - Handles notification taps seamlessly from **foreground**, **background**, and **cold start / terminated** states.
+  - Defers navigation safely when unauthenticated or before router readiness, and enforces role-based access (e.g., blocking admin-only `review_submitted` and `daily_appointments_summary` routes for non-admin accounts).
+- **Device Lifecycle & Preferences**:
+  - Multi-device registration keyed by installation ID and Firebase Installation ID (FID), syncing preferred language (`ar`/`en`) for localized push payloads.
+  - Settings toggle synced with OS notification permissions — disabling cleanly deactivates the device token on the backend.
+
+---
+
+## 🔔 Notifications & Push Ecosystem
+
+Doctor Hunt implements an end-to-end, fault-tolerant notification pipeline powered by **Supabase PostgreSQL**, **Transactional Outbox**, **Edge Functions**, **`pg_cron`**, **Supabase Realtime**, and **Firebase Cloud Messaging (FCM)**.
+
+```mermaid
+flowchart LR
+    A["DB Triggers<br/>(appointments / reviews)"] --> C["create_notification()"]
+    B["pg_cron Scheduler<br/>(24h & 1h reminders)"] --> C
+    C --> D["notifications"]
+    C --> E["notification_outbox"]
+    D -- "Realtime Channel" --> F["Flutter Inbox<br/>(Live Badge & List)"]
+    E -- "Immediate Webhook<br/>+ pg_cron Fallback" --> G["Edge Function:<br/>dispatch-notifications"]
+    G --> H["FCM v1 Push API"]
+    H --> I["Patient / Admin Devices<br/>(notification_deliveries)"]
+    I -- "Tap / Deep Link" --> J["NotificationRouter<br/>(Role-Validated Route)"]
+```
+
+- **Zero Dropped Notifications**: Events write to `notifications` and `notification_outbox` inside the same database transaction as the triggering appointment or review change.
+- **Low-Latency + Resilient Dispatch**: An `AFTER INSERT` trigger fires the `dispatch-notifications` Edge Function immediately via `pg_net`, while a `pg_cron` job (`*/5 * * * *`) enqueues due appointment reminders and retries any pending outbox items using `claim_notification_outbox`.
+- **Per-Device Delivery Tracking**: Active devices are tracked in `user_devices` with language preference (`preferred_language`), and every send attempt, provider message ID, and error is recorded in `notification_deliveries`.
+
+### Notification Events & Recipients
+- **New Appointment Booked**: Sent to the **Admin** as soon as a patient books a new appointment.
+- **Appointment Cancelled by Patient**: Sent to the **Admin** when a patient cancels an upcoming appointment.
+- **Appointment Cancelled by Admin**: Sent to the **Patient** when the clinic admin cancels their upcoming appointment.
+- **Appointment Completed**: Sent to the **Patient** once the admin marks the visit as completed, prompting them to leave a review.
+- **New Review Submitted**: Sent to the **Admin** when a patient submits a rating and review after a completed visit.
+- **24-Hour & 1-Hour Reminders**: Sent automatically to the **Patient** before any upcoming appointment (24 hours before and 1 hour before).
+- **Extensible Client Support**: The app is also ready to display and route **Doctor Deactivated** alerts and **Daily Appointments Summary** notifications for admins.
+
+### Automated Appointment Reminder System
+- **Automatic Sync (`sync_appointment_reminders` trigger)**: Whenever an `upcoming` appointment is created (or rescheduled), PostgreSQL automatically schedules two reminder entries in `appointment_reminders`: **24 hours before** (`24_hours`) and **1 hour before** (`1_hour`) — skipping any interval that is already in the past.
+- **Auto-Cleanup on Cancellation / Completion**: If an appointment is cancelled, completed, or rescheduled, any unprocessed (`processed_at IS NULL`) reminders for it are automatically removed or recalculated so patients never receive stale alerts.
+- **Scheduled Dispatch (`pg_cron`)**: Every **5 minutes** (`*/5 * * * *`), `enqueue_due_appointment_reminders()` locks due reminders using `FOR UPDATE SKIP LOCKED`, verifies the appointment is still `upcoming`, generates bilingual (`en` / `ar`) notifications, and pushes them through the same outbox → Edge Function → FCM pipeline.
+
+---
+
 ## 🏗️ Technical Architecture
 
 Doctor Hunt follows a **Feature-First MVVM** architecture, where code is organized around **features/domains** rather than layers, and the **BLoC/Cubit** acts as the `ViewModel` in MVVM — holding business logic and state while remaining completely decoupled from the UI.
@@ -177,6 +239,7 @@ lib/
 │   │   ├── extensions/        # Context, SizedBox, String, and SnackBar extensions
 │   │   ├── routing/           # Type-safe GoRouter routes ($appRoutes)
 │   │   ├── shared/            # Shared models, enums, services & controllers
+│   │   │   └── notifications/ # Notification payload, types & deep-link router
 │   │   ├── theme/             # AppColors, Typography extensions, AppTheme
 │   │   └── widgets/           # Reusable UI widgets (AppButton, AppTextField, Shimmers)
 │   └── features/              # Modular domain features
@@ -203,14 +266,15 @@ lib/
 | :--- | :--- |
 | **Framework & Language** | Flutter 3.44+, Dart 3.11+ |
 | **State Management** | `flutter_bloc` 9.1+, `bloc_concurrency`, `stream_transform`, `equatable` |
-| **Backend & Cloud** | Supabase (`supabase_flutter` 2.17+), PostgreSQL, Edge Functions |
+| **Backend & Cloud** | Supabase (`supabase_flutter` 2.17+), PostgreSQL 17, Realtime, Edge Functions, `pg_cron`, `pg_net`, Vault |
+| **Push & Notifications** | Firebase Core (`firebase_core` 5.3+), FCM (`firebase_messaging` 17.2+), `flutter_local_notifications` 23.2+, `uuid` |
 | **Authentication** | Supabase Auth, Google Sign-In (`google_sign_in` 7.2+) |
 | **Navigation** | `go_router` 18.0+, `go_router_builder` |
 | **Dependency Injection** | `get_it` 9.3+, `injectable` 3.0+ |
-| **Local Storage & Cache** | `hive_ce` 2.20+, `hive_ce_flutter`, `cached_network_image` |
-| **Maps & Geolocation** | `flutter_map` 7.0+, `latlong2`, `geolocator` |
+| **Local Storage & Cache** | `hive_ce` 2.20+, `hive_ce_flutter`, `cached_network_image`, `flutter_dotenv` |
+| **Maps & Geolocation** | `flutter_map` 8.4+, `latlong2` 0.10+, `geolocator`, `permission_handler` |
 | **Internationalization** | `slang` 4.19+, `slang_flutter`, `flutter_localizations` |
-| **UI Components** | `flutter_screenutil`, `pinput`, `date_picker_plus`, `flutter_svg`, `lottie`, `shimmer` |
+| **UI Components** | `flutter_screenutil`, `flutter_slidable`, `pinput`, `date_picker_plus`, `flutter_svg`, `lottie`, `shimmer`, `toastification` |
 | **Testing & Mocking** | `flutter_test`, `bloc_test`, `mocktail` |
 
 ---
@@ -225,7 +289,9 @@ The backend is built on Supabase PostgreSQL with strict relational integrity, cu
 
 </div>
 
-### Relational Schema Breakdown:
+### Relational Schema Breakdown (12 Tables):
+
+#### Core Clinical & Booking Schema
 - **`auth.users` ➔ `public.users`**: 1:1 foreign key binding user authentication credentials to public profile records (`id`, `name`, `email`, `user_role`, `image`, `created_at`, `updated_at`).
 - **`admins`**: 1:1 link to `users` via `user_id` storing the single source of truth for the physical clinic headquarters (`address`, `latitude`, `longitude`).
 - **`doctors`**: Managed by admin via `admin_id` (`name`, `specialty`, `photo`, `fees`, `is_active`, `rating`, `reviews_count`).
@@ -234,13 +300,36 @@ The backend is built on Supabase PostgreSQL with strict relational integrity, cu
 - **`appointment_reviews`**: 1:1 post-consultation feedback record linked via `appointment_id` (`rating` as `int2`, `review` text, `created_at`).
 - **`favorites`**: Many-to-many bookmark junction binding `patient_id` and `doctor_id` with unique composite constraints.
 
-### Stored Procedures (Atomic RPC):
-- `book_appointment`: Validates slot concurrency, doctor operational status, and creates the appointment atomically.
-- `complete_appointment`: Verifies admin authorization and transitions upcoming visits to completed.
-- `submit_appointment_review`: Enforces single-review constraints, verifies completion eligibility, and recalibrates aggregate doctor ratings and review counts in a single transaction.
-- `get_doctor_stats`: Computes live active and total doctor counts for the clinic dashboard.
+#### Notification & Push Delivery Schema
+- **`notifications`**: Persistent in-app inbox linked to `recipient_user_id`, optional `actor_user_id`, and optional `appointment_id` (`type`, `title`, `body`, `data` as `jsonb`, `reference_type`, `reference_id`, `action`, `read_at`, `created_at`).
+- **`user_devices`**: Registered client installations linked to `user_id` with unique `installation_id` and `fid` (`platform`, `is_active`, `preferred_language`, `last_seen_at`, `created_at`, `updated_at`).
+- **`notification_outbox`**: Transactional outbox queue with 1:1 link to `notifications` (`status`, `attempts`, `available_at`, `locked_at`, `processed_at`, `last_error`, `created_at`).
+- **`notification_deliveries`**: Per-device push delivery audit log linking `notification_id` and `device_id` (`status`, `provider_message_id`, `attempts`, `last_error`, `sent_at`, `created_at`).
+- **`appointment_reminders`**: Scheduled 24h / 1h reminder slots linked to `appointment_id` with unique `(appointment_id, reminder_interval)` (`scheduled_at`, `processed_at`, `created_at`).
+
+### Stored Procedures & Database Functions:
+- **Booking & Analytics**:
+  - `book_appointment`: Validates slot concurrency, doctor operational status, and creates the appointment atomically.
+  - `complete_appointment`: Verifies admin authorization and transitions upcoming visits to completed.
+  - `submit_appointment_review`: Enforces single-review constraints, verifies completion eligibility, and recalibrates aggregate doctor ratings and review counts in a single transaction.
+  - `get_doctor_stats` & `get_doctor_specialty_counts`: Compute live active/total doctor counts and specialty breakdowns.
+- **Notifications & Devices**:
+  - `register_device`, `deactivate_device`, `update_device_language`: Manage active FCM installations and preferred notification language per device.
+  - `create_notification`: Inserts a notification record and enqueues its outbox entry atomically.
+  - `claim_notification_outbox`: Safely leases pending outbox jobs for worker dispatch without duplicate sends.
+  - `enqueue_due_appointment_reminders`: Picks up due 24h/1h reminder rows and creates corresponding notifications.
+  - `dispatch_notification_outbox_webhook`: Fires the Edge Function immediately on new outbox rows via `pg_net`.
+
+### Triggers & Scheduled Jobs (`pg_cron`):
+- `on_appointment_notification` (`appointments`, `AFTER INSERT / UPDATE`): Generates booking, cancellation, and completion notifications.
+- `on_review_notification` (`appointment_reviews`, `AFTER INSERT`): Notifies admins when a patient submits a review.
+- `sync_appointment_reminders` (`appointments`, `AFTER INSERT / UPDATE`): Schedules or invalidates 24h/1h reminders automatically.
+- `dispatch_notification_outbox_immediately` (`notification_outbox`, `AFTER INSERT`): Triggers low-latency push dispatch via `pg_net`.
+- `on_appointment_review_changed` (`appointment_reviews`) & `on_doctor_created` (`doctors`): Recalculate doctor ratings and create default availability.
+- **Cron Job — `dispatch-notifications-every-minute`** (`*/5 * * * *`): Calls `enqueue_due_appointment_reminders()` and invokes the `dispatch-notifications` Edge Function as a resilient fallback worker using a Vault-stored secret.
 
 ### Supabase Edge Functions:
+- `dispatch-notifications`: Claims queued outbox jobs, formats localized push payloads, sends notifications via FCM v1, and logs results in `notification_deliveries`.
 - `create-doctor`: Processes multipart image upload to Supabase Storage and creates doctor record atomically.
 - `update-doctor`: Handles metadata updates, status toggles, and photo replacement.
 - `delete-doctor`: Secure administrative cleanup endpoint.
@@ -262,6 +351,11 @@ lib/
 │   │   ├── extensions/
 │   │   ├── routing/
 │   │   ├── shared/
+│   │   │   ├── controllers/   # Locale & notification preferences BLoCs
+│   │   │   ├── enums/
+│   │   │   ├── models/
+│   │   │   ├── notifications/ # Payload parser, type enum & deep-link router
+│   │   │   └── services/      # FCM, local notifications, device registration & permissions
 │   │   ├── theme/
 │   │   └── widgets/
 │   └── features/
@@ -278,6 +372,7 @@ lib/
 │       │   ├── auth/
 │       │   ├── choose_role/
 │       │   ├── location/
+│       │   ├── notifications/ # Real-time inbox, BLoC, swipe actions & shimmers
 │       │   ├── onboarding/
 │       │   ├── splash/
 │       │   └── user/
@@ -310,7 +405,7 @@ flutter test
 ```
 
 - **Static Analysis**: Verified with `flutter_lints` and zero analysis errors.
-- **Test Suite**: 81 comprehensive automated unit and widget tests covering repositories, BLoCs, form validators, models, and UI flows.
+- **Test Suite**: 146 automated unit, BLoC, and widget tests covering repositories, BLoCs, notification routing & FCM services, form validators, models, and UI flows.
 
 ---
 
